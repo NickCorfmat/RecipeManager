@@ -50,7 +50,40 @@ def index():
 # To create a recipe
 @action("api/recipe", method="POST")
 @action.uses(auth, db)
-def put_recipe():
+def create_recipe():
+    user = auth.get_user()
+    if not user:
+        return dict(errors="Not logged in")
+
+    # Checks each field for any requirement errors
+    data = request.json
+    required_fields = ["name", "type_id", "description", "servings", "instruction_steps", "ingredients"]
+    missing = [field for field in required_fields if data.get(field) is None]
+    if missing:
+        return dict(errors=f"Missing fields: {', '.join(missing)}")
+    
+    recipe_result = db.recipe.validate_and_insert(
+        name=data["name"],
+        type_id=data["type_id"],
+        description=data["description"],
+        servings=data["servings"],
+        instruction_steps=data["instruction_steps"],
+        author=user["id"]
+    )
+
+    # Checks for validate and insert erros when pushing
+    recipe_id = recipe_result.get("id")
+    if not recipe_id:
+        return recipe_result
+
+    # for creating the link between ingredients and recipe
+    for ing in data["ingredients"]:
+        db.recipe_ingredient.insert(
+            recipe_id=recipe_id,
+            ingredient_id=ing["ingredient_id"],
+            quantity_per_serving=ing["quantity"]
+        )
+    return dict(status="ok", id=recipe_id)
 
 # To search a recipe
 @action("api/recipe", method="GET")
