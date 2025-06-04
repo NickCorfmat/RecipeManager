@@ -109,7 +109,8 @@ def update_recipe(recipe_id):
         return dict(errors="Recipe not found")
 
     # check for recipe ownership
-    if auth.get_user().id != recipe.author:
+    user_id = auth.current_user.get("id")
+    if user_id != recipe.author:
         return dict(errors="Cannot edit other users' recipes")
 
     data = request.json
@@ -125,7 +126,8 @@ def delete_recipe(recipe_id):
         return dict(errors="Recipe not found")
 
     # check for recipe ownership
-    if auth.get_user().id != recipe.author:
+    user_id = auth.current_user.get("id")
+    if user_id != recipe.author:
         return dict(errors="Cannot delete other users' recipes")
 
     # delete all recipe references
