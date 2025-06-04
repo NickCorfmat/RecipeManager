@@ -71,7 +71,7 @@ def create_recipe():
         author=user["id"]
     )
 
-    # Checks for validate and insert erros when pushing
+    # Checks for validate and insert errors when pushing
     recipe_id = recipe_result.get("id")
     if not recipe_id:
         return recipe_result
@@ -94,11 +94,30 @@ def get_recipe():
 @action("api/recipe/<recipe_id:int>", method="GET")
 @action.uses(db)
 def get_recipe_detail(recipe_id):
+    recipe = db.recipe[recipe_id]
+    if not recipe:
+        return dict(errors="Recipe not found")
+
+    return recipe.as_dict()
+
 
 # For updating a recipe, requires the user be the owner
 @action("api/recipe/<recipe_id:int>", method="PUT")
 @action.uses(auth, db)
 def update_recipe(recipe_id):
+    recipe = db.recipe[recipe_id]
+    if not recipe:
+        return dict(errors="Recipe not found")
+
+    data = request.json
+
+    recipe_author = data.get("author")
+    if auth.get_user() != recipe_author:
+        return dict(errors="Cannot edit other users' recipes")
+
+    recipe.update_record(**data)
+
+    return dict(status="ok")
 
 # For deleting a recipe, requires ownership
 @action("api/recipe/<recipe_id:int>", method="DELETE")
