@@ -100,29 +100,43 @@ def get_recipe_detail(recipe_id):
 
     return recipe.as_dict()
 
-
 # For updating a recipe, requires the user be the owner
 @action("api/recipe/<recipe_id:int>", method="PUT")
-@action.uses(auth, db)
+@action.uses(auth.user, db)
 def update_recipe(recipe_id):
     recipe = db.recipe[recipe_id]
     if not recipe:
         return dict(errors="Recipe not found")
 
-    data = request.json
-
-    recipe_author = data.get("author")
-    if auth.get_user() != recipe_author:
+    # check for recipe ownership
+    if auth.get_user().id != recipe.author:
         return dict(errors="Cannot edit other users' recipes")
 
+    data = request.json
     recipe.update_record(**data)
-
-    return dict(status="ok")
+    return dict(status="ok", id=recipe_id)
 
 # For deleting a recipe, requires ownership
 @action("api/recipe/<recipe_id:int>", method="DELETE")
-@action.uses(db)
+@action.uses(auth.user, db)
 def delete_recipe(recipe_id):
+    recipe = db.recipe[recipe_id]
+    if not recipe:
+        return dict(errors="Recipe not found")
+
+    # check for recipe ownership
+    if auth.get_user().id != recipe.author:
+        return dict(errors="Cannot delete other users' recipes")
+
+    # delete all recipe references
+    query = db.recipe_ingredient.id > 0
+    query &= db.recipe_ingredient.recipe_id == recipe_id
+    db(query).delete()
+
+    # delete recipe
+    db(db.recipe.id==recipe_id).delete()
+
+    return dict(status="ok", id=recipe_id)
 
 # For searching all recipe types
 @action("api/recipe_type", method="GET")
