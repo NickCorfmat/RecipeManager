@@ -48,3 +48,13 @@ def index():
     user = auth.get_user()
     message = T("Hello {first_name}").format(**user) if user else T("Hello")
     return dict(message=message)
+
+@action("api/recipe", method="POST")
+@action.uses(auth, db)
+def put_post():
+
+@action("api/recipe", method="GET")
+@action.uses(db)
+def get_post()
+
+
