@@ -43,11 +43,9 @@ from .common import (
 
 
 @action("index")
-@action.uses("index.html", auth, T)
+@action.uses("index.html")
 def index():
-    user = auth.get_user()
-    message = T("Hello {first_name}").format(**user) if user else T("Hello")
-    return dict(message=message)
+    redirect(URL("static", "index.html"))
 
 # To create a recipe
 @action("api/recipe", method="POST")
