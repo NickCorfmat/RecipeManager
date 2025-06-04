@@ -49,12 +49,43 @@ def index():
     message = T("Hello {first_name}").format(**user) if user else T("Hello")
     return dict(message=message)
 
+# To create a recipe
 @action("api/recipe", method="POST")
 @action.uses(auth, db)
-def put_post():
+def put_recipe():
 
+# To search a recipe
 @action("api/recipe", method="GET")
 @action.uses(db)
-def get_post()
+def get_recipe():
 
+# For selecting a recipe
+@action("api/recipe/<recipe_id:int>", method="GET")
+@action.uses(db)
+def get_recipe_detail(recipe_id):
+
+# For updating a recipe, requires the user be the owner
+@action("api/recipe/<recipe_id:int>", method="PUT")
+@action.uses(auth, db)
+def update_recipe(recipe_id):
+
+# For deleting a recipe, requires ownership
+@action("api/recipe/<recipe_id:int>", method="DELETE")
+@action.uses(db)
+def delete_recipe(recipe_id):
+
+# For searching all recipe types
+@action("api/recipe_type", method="GET")
+@action.uses(db)
+def get_recipe_type():
+
+# To create a new ingredient
+@action("api/ingredient", method="POST")
+@action.uses(auth, db)
+def put_ingredient():
+
+# To search an ingredient
+@action("api/ingredient", method="GET")
+@action.uses(db)
+def get_ingredient():
 
