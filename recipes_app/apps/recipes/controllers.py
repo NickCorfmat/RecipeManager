@@ -99,9 +99,7 @@ def get_recipe():
         query &= db.recipe.name.contains(name)
     
     # ensure type_id is of valid type
-    if not type_id or not type_id.isdigit():
-        return dict(errors="'type_id' is not of type integer")
-    else:
+    if type_id and type_id.isdigit():
         query &= db.recipe.type_id==int(type_id)
 
     recipes = [row.as_dict() for row in db(query).select()]
