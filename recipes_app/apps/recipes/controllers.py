@@ -128,8 +128,13 @@ def update_recipe(recipe_id):
     if user_id != recipe.author:
         return dict(errors="Cannot edit other users' recipes")
 
+    # update only valid recipe fields
     data = request.json
-    recipe.update_record(**data)
+    fields = ["name", "type_id", "description", "servings", "instruction_steps"]
+    valid_data = {key: data[key] for key in fields if key in data}
+    
+    recipe.update_record(**valid_data)
+
     return dict(status="ok", id=recipe_id)
 
 # For deleting a recipe, requires ownership
