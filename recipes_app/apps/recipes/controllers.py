@@ -149,6 +149,30 @@ def get_recipe_type():
 @action("api/ingredient", method="POST")
 @action.uses(auth, db)
 def put_ingredient():
+    user = auth.get_user()
+    if not user:
+        return dict(errors="Not logged in")
+
+    # Checks each field for any requirement errors
+    data = request.json
+    required_fields = ["name", "unit", "calories_per_unit", "description"]
+    missing = [field for field in required_fields if data.get(field) is None]
+    if missing:
+        return dict(errors=f"Missing fields: {', '.join(missing)}")
+    
+    ingredient_result = db.ingredient.validate_and_insert(
+        name=data["name"],
+        unit=data["unit"],
+        calories_per_unit=data["calories_per_unit"],
+        description=data["description"],
+    )
+
+    # Checks for validate and insert errors when pushing
+    ingredient_id = ingredient_result.get("id")
+    if not ingredient_id:
+        return ingredient_result
+        
+    return dict(status="ok", id=ingredient_id)
 
 # To search an ingredient
 @action("api/ingredient", method="GET")
