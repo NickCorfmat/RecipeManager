@@ -144,6 +144,11 @@ def delete_recipe(recipe_id):
 @action("api/recipe_type", method="GET")
 @action.uses(db)
 def get_recipe_type():
+    # query all rows in recipe_type db
+    rows = db(db.recipe_type).select()
+    recipe_types = [row.as_dict() for row in rows]
+
+    return dict(status="ok", recipe_types=recipe_types)
 
 # To create a new ingredient
 @action("api/ingredient", method="POST")
