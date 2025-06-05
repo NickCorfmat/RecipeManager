@@ -89,6 +89,23 @@ def create_recipe():
 @action("api/recipe", method="GET")
 @action.uses(db)
 def get_recipe():
+    # get recipe name and type_id from query
+    name = request.query.get("name")
+    type_id = request.query.get("type_id")
+
+    # filter recipes by name and type
+    query = db.recipe.id > 0
+    if name:
+        query &= db.recipe.name.contains(name)
+    
+    # ensure type_id is of valid type
+    if not type_id or not type_id.isdigit():
+        return dict(errors="'type_id' is not of type integer")
+    else:
+        query &= db.recipe.type_id==int(type_id)
+
+    recipes = [row.as_dict() for row in db(query).select()]
+    return dict(status="ok", recipes=recipes)
 
 # For selecting a recipe
 @action("api/recipe/<recipe_id:int>", method="GET")
