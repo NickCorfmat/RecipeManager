@@ -178,4 +178,15 @@ def put_ingredient():
 @action("api/ingredient", method="GET")
 @action.uses(db)
 def get_ingredient():
+    # Get ingredient name from query
+    name = request.query.get("name")
+    if not name:
+        return dict(errors="Query 'name' missing")
+
+    # retrieve ingredient from db
+    ingredient = db(db.ingredient.name==name).select().first()
+    if not ingredient:
+        return dict(errors="Ingredient not found")
+
+    return dict(status="ok", ingredient=ingredient.as_dict())
 
