@@ -1,7 +1,44 @@
 [[extend 'layout.html']]
 
 <div class="section">
-  <div class="vars">
-      [[=message]]
-  </div>
+  <h1>Recipes! </h1>
+  <p>[[=message]]</p>
+
+  <h2>All Recipes</h2>
+  <div id="recipes"><em>Loading...</em></div>
+
+  <h2>All Recipe Types</h2>
+  <div id="types"><em>Loading...</em></div>
+
+  <h2>Search Ingredient (e.g., "Salt")</h2>
+  <input type="text" id="ing-name" placeholder="Ingredient name">
+  <button onclick="searchIngredient()">Search</button>
+  <div id="ingredient"><em>Waiting...</em></div>
 </div>
+
+<script>
+    async function fetchRecipes() {
+        const res = await fetch("api/recipe");
+        const data = await res.json();
+        document.getElementById("recipes").innerHTML =
+            "<pre>" + JSON.stringify(data.recipes, null, 2) + "</pre>";
+    }
+
+    async function fetchTypes() {
+        const res = await fetch("api/recipe_type");
+        const data = await res.json();
+        document.getElementById("types").innerHTML =
+            "<pre>" + JSON.stringify(data.recipe_types, null, 2) + "</pre>";
+    }
+
+    async function searchIngredient() {
+        const name = document.getElementById("ing-name").value;
+        const res = await fetch("api/ingredient?name=" + encodeURIComponent(name));
+        const data = await res.json();
+        document.getElementById("ingredient").innerHTML =
+            "<pre>" + JSON.stringify(data, null, 2) + "</pre>";
+    }
+
+    fetchRecipes();
+    fetchTypes();
+</script>
