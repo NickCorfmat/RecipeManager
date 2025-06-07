@@ -15,3 +15,67 @@
   <h2>All Recipes</h2>
   <div id="recipes"><em>Loading recipes...</em></div>
 </div>
+
+<script>
+  async function loadRecipes() {
+    try {
+      console.log("Fetching recipes...");
+      const res = await fetch("/recipes/api/recipes");
+      const data = await res.json();
+      console.log("Received recipes:", data);
+      const container = document.getElementById("recipes");
+      container.innerHTML = "";
+
+      if (data.recipes && data.recipes.length > 0) {
+        data.recipes.forEach(r => {
+          const div = document.createElement("div");
+          div.innerHTML = `<strong>${r.name}</strong><br>${r.description}<hr>`;
+          container.appendChild(div);
+        });
+      } else {
+        container.innerHTML = "No recipes found.";
+      }
+    } catch (e) {
+      console.error("Error loading recipes:", e);
+      document.getElementById("recipes").textContent = "Error loading recipes.";
+    }
+  }
+
+  document.getElementById("recipe-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    console.log("Submitting recipe...");
+
+    const payload = {
+      name: document.getElementById("name").value,
+      type_id: parseInt(document.getElementById("type_id").value),
+      description: document.getElementById("description").value,
+      servings: parseInt(document.getElementById("servings").value),
+      instruction_steps: document.getElementById("instruction_steps").value,
+      ingredients: JSON.parse(document.getElementById("ingredients").value) // current testing format: [{ "ingredient_id": 1, "quantity": 2 }]
+    };
+    try {
+      const res = await fetch("/recipes/api/recipes", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      console.log("Server response:", data);
+
+      if (data.status === "ok") {
+        alert("Recipe created!");
+        loadRecipes();
+      } else {
+        alert("Error: " + JSON.stringify(data.errors));
+      }
+    } catch (e) {
+      console.error("Error submitting recipe:", e);
+    }
+  });
+
+  loadRecipes();
+</script>
+
