@@ -1,44 +1,17 @@
 [[extend 'layout.html']]
 
 <div class="section">
-  <h1>Recipes! </h1>
-  <p>[[=message]]</p>
+  <h2>Create a Recipe</h2>
+  <form id="recipe-form">
+    <label>Name: <input type="text" id="name"></label><br>
+    <label>Type ID: <input type="number" id="type_id"></label><br>
+    <label>Description: <input type="text" id="description"></label><br>
+    <label>Servings: <input type="number" id="servings"></label><br>
+    <label>Instruction Steps: <input type="text" id="instruction_steps"></label><br>
+    <label>Ingredients (JSON): <input type="text" id="ingredients"></label><br>
+    <button type="submit">Submit Recipe</button>
+  </form>
 
   <h2>All Recipes</h2>
-  <div id="recipes"><em>Loading...</em></div>
-
-  <h2>All Recipe Types</h2>
-  <div id="types"><em>Loading...</em></div>
-
-  <h2>Search Ingredient (e.g., "Salt")</h2>
-  <input type="text" id="ing-name" placeholder="Ingredient name">
-  <button onclick="searchIngredient()">Search</button>
-  <div id="ingredient"><em>Waiting...</em></div>
+  <div id="recipes"><em>Loading recipes...</em></div>
 </div>
-
-<script>
-    async function fetchRecipes() {
-        const res = await fetch("api/recipe");
-        const data = await res.json();
-        document.getElementById("recipes").innerHTML =
-            "<pre>" + JSON.stringify(data.recipes, null, 2) + "</pre>";
-    }
-
-    async function fetchTypes() {
-        const res = await fetch("api/recipe_type");
-        const data = await res.json();
-        document.getElementById("types").innerHTML =
-            "<pre>" + JSON.stringify(data.recipe_types, null, 2) + "</pre>";
-    }
-
-    async function searchIngredient() {
-        const name = document.getElementById("ing-name").value;
-        const res = await fetch("api/ingredient?name=" + encodeURIComponent(name));
-        const data = await res.json();
-        document.getElementById("ingredient").innerHTML =
-            "<pre>" + JSON.stringify(data, null, 2) + "</pre>";
-    }
-
-    fetchRecipes();
-    fetchTypes();
-</script>
