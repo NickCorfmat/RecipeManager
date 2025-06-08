@@ -17,7 +17,7 @@ from .common import (
 @action("index")
 @action.uses("index.html", auth.user)
 def index():
-    return dict(message="Welcome!")
+    redirect(URL("static","index.html"))
 
 # To create a recipe
 @action("api/recipes", method="POST")
@@ -194,3 +194,61 @@ def get_ingredient():
 def ingredient_list():
     rows = db(db.ingredient).select()
     return dict(ingredients=[r.as_dict() for r in rows])
+
+
+##################################################################
+### Our Script For Filling our DB
+##################################################################
+def get_or_create_category(name):
+    row = db(db.recipe_type.name ==name).select().first()
+    if row:
+        return row.id
+    return db.recipe_type.insert_and_validate(name=name)
+
+def get_or_create_ingredient(name):
+    row = db(db.ingredient.name ==name).select().first()
+    if row:
+        return row.id
+    return db.recipe_type.insert_and_validate(name=name)
+
+def import_meals(n=5):
+    for _ in range(n):
+        res = requests.get("https://www.themealdb.com/api/json/v1/1/random.php")
+        meal = res.json()["meals"][0]
+
+        name=meal["strMeal"]
+        category=meal.get("strCategory", "Misc").strip()
+        type_id = get_or_create_category(category_name)
+        instructions=meal.get("strIntructions","")[:512]
+        image_url=meal.get("strMealThumb", "")
+
+        if db(db.recipe.name == name).select().first():
+            continue
+
+        recipe_id = db.recipe.insert_and_validate(
+            name=name,
+            description=instructions,
+            image = image_url
+            servings=1
+            instruction_steps=meal.get("strInstructions","")
+            type_id=type_id
+            author= ? #probably admin
+        )
+
+        # Loops through creating or linking an ingredeint to the meal
+        for j in range(1, 21):
+            ing_name = meal.get(f"strIngredient{j}")
+            quantity = meal.get(f"strMeasure{i}")
+
+            if ing_name and ing_name.strip():
+                ing_id = get_or_create_ingredient(ing_name.strip())
+                db.recipe_id.insert_and_validate(
+                    recipe=recipe_id,
+                    ingredient_id=ing_id,
+                    quantity_per_serving=(quantity.strip() if quantity else "")
+                )
+
+
+        db.commit()
+
+
