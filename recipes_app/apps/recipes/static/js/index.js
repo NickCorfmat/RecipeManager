@@ -1,18 +1,103 @@
 "use strict";
 
-let app = {}
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+app.empty_new_recipe = {
+  name: "",
+  type_id: -1,
+  description: "",
+  servings: -1,
+  instruction_steps: "",
+  ingredients: [],
+};
+
+let app = {};
 app.confg = {
-    data: function() {
-        return{
-
-        }
+  data: function () {
+    return {
+      recipe: clone(app.empty_new_recipe),
+      recipes: [],
+      ingredients: [],
+      selected_ingredients: [],
+      types: [],
+      selected_types: [],
+      editing: { current: null },
+      error_message: "",
+    };
+  },
+  methods: {
+    load_everything: function () {
+      // this will be used to run the inital gets on the homepage
     },
-    methods: {
-        load_everything: function() {
-            // this will be used to run the inital gets on the homepage
-        }
+    create_recipe: function () {
+      const self = this;
 
-    }
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(self.recipe),
+      };
+
+      fetch("/api/recipes", options)
+        .then((res) => res.json())
+        .then((data) => {
+          self.recipes.unshift({
+            name: data.name,
+            type_id: data.type_id,g
+            description: data.description,
+            servings: data.servings,
+            instruction_steps: data.instruction_steps,
+            ingredients: data.ingredients,
+          });
+        });
+    },
+    update_recipe: function (recipe) {
+      recipe = clone(recipe);
+
+      const self = this;
+
+      const options = {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: recipe.name,
+          type_id: recipe.type_id,
+          description: recipe.description,
+          servings: recipe.servings,
+          instruction_steps: recipe.instruction_steps,
+        }),
+      };
+
+      fetch(`/api/recipes/${recipe.id}`, options)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok" && !data.errors) {
+            self.recipes = data.recipes;
+            self.error_message = "";
+            self.editing = { current: null };
+          } else {
+            self.error_message = data.errors;
+          }
+        });
+    },
+    delete_recipe: function (id) {
+      const self = this;
+
+      fetch(`/api/recipes/${id}`, { method: "DELETE" })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok" && !data.errors) {
+            app.load_everything();
+          }
+        });
+    },
+  },
 };
 app.vue = Vue.createApp(app.confg).mount("#app");
 app.vue.load_everything();
