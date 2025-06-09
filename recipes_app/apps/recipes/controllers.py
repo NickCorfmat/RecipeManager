@@ -14,10 +14,11 @@ from .common import (
     unauthenticated,
 )
 
+#because this page should render dynamically we need to return from template index.html not from static/index.html 
 @action("index")
 @action.uses("index.html", auth.user)
 def index():
-    redirect(URL("static","index.html"))
+    return dict()
 
 # To create a recipe
 @action("api/recipes", method="POST")
@@ -228,11 +229,11 @@ def import_meals(n=5):
         recipe_id = db.recipe.insert_and_validate(
             name=name,
             description=instructions,
-            image = image_url
-            servings=1
-            instruction_steps=meal.get("strInstructions","")
+            image = image_url,
+            servings=1,
+            instruction_steps=meal.get("strInstructions",""),
             type_id=type_id
-            author= ? #probably admin
+            #author= ? #probably admin
         )
 
         # Loops through creating or linking an ingredeint to the meal
