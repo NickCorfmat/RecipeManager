@@ -31,7 +31,7 @@ db.define_table(
     "recipe_ingredient",
     Field("recipe_id", "reference recipe", requires=IS_NOT_EMPTY()),
     Field("ingredient_id", "reference ingredient", requires=IS_NOT_EMPTY()),
-    Field("quantity_per_serving", "string", requires=IS_NOT_EMPTY()),
+    Field("quantity_per_serving", "string", default="Go with your Gut"),
 )
 
 db.commit()

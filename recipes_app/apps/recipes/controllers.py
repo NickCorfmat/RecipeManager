@@ -222,12 +222,12 @@ def get_or_create_ingredient(name):
 
 @action("api/import_meals/<n:int>")
 @action.uses(auth.user, db)
-def import_meals(n=1):
+def import_meals(n):
     user = auth.get_user()
     if not user:
         return dict(error="You must be logged in to import meals.")
 
-    for _ in range(n):
+    for i in range(n):
         res = requests.get("https://www.themealdb.com/api/json/v1/1/random.php")
         meal = res.json()["meals"][0]
 
@@ -236,16 +236,20 @@ def import_meals(n=1):
         type_id = get_or_create_category(category)
         instructions=meal.get("strInstructions","")[:512]
         image_url=meal.get("strMealThumb", "")
+        tags=meal.get("strTags", "")
+        location=meal.get("strArea","")
+        description=(location+","+tags) if tags else location
+
 
         if db(db.recipe.name == name).select().first():
             continue
 
         recipe_id = db.recipe.insert(
             name=name,
-            description=instructions,
+            description=description,
             image = image_url,
             servings=1,
-            instruction_steps=meal.get("strInstructions",""),
+            instruction_steps=instructions,
             type_id=type_id,
             author=user["id"]
         )
@@ -267,6 +271,6 @@ def import_meals(n=1):
                     return dict(Error=f"Error on insert recipe_ingredient: {resp["errors"]}")
 
         db.commit()
-        return dict(success=f"Success on {n} iterations")
+    return dict(success=f"Success on {n} iterations")
 
 
