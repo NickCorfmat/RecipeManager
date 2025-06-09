@@ -18,7 +18,9 @@ app.config = {
   data: function () {
     return {
       recipe: clone(app.empty_new_recipe),
+      ingredient: "",
       recipes: [],
+      selected_recipes: [],
       ingredients: [],
       selected_ingredients: [],
       recipe_types: [],
@@ -28,6 +30,14 @@ app.config = {
     };
   },
   methods: {
+    search_recipe: function () {
+      this.cancel();
+      const searchStr = this.recipe.name.trim().toLowerCase();
+
+      this.selected_recipes = this.recipes.filter((recipe) => {
+        recipe.name.toLowerCase().includes(searchStr);
+      });
+    },
     create_recipe: function () {
       const options = {
         method: "POST",
@@ -47,6 +57,10 @@ app.config = {
             this.error_message = data.errors;
           }
         });
+    },
+    edit_recipe: function (recipe) {
+      this.cancel();
+      this.editing = { current: recipe, old: clone(recipe) };
     },
     update_recipe: function (recipe) {
       recipe = clone(recipe);
@@ -77,12 +91,43 @@ app.config = {
           }
         });
     },
+    cancel: function () {
+      // cancel search
+    },
     delete_recipe: function (id) {
       fetch(`/api/recipes/${id}`, { method: "DELETE" })
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok" && !data.errors) {
             app.load_everything();
+          }
+        });
+    },
+    search_ingredient: function () {
+      this.cancel();
+      const searchStr = this.ingredient.name.trim().toLowerCase();
+
+      this.selected_ingredients = this.recipes.filter((ingredient) => {
+        ingredient.name.toLowerCase().includes(searchStr);
+      });
+    },
+    create_ingredient: function () {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(this.ingredient),
+      };
+
+      fetch("/api/ingredient", options)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            this.ingredients.unshift(data.ingredient);
+            this.ingredient = ""; // Reset ingredient submission form
+          } else {
+            this.error_message = data.errors;
           }
         });
     },

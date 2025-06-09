@@ -151,7 +151,7 @@ def get_recipe_type():
 # To create a new ingredient
 @action("api/ingredient", method="POST")
 @action.uses(auth, db)
-def put_ingredient():
+def create_ingredient():
     user = auth.get_user()
     if not user:
         return dict(errors="Not logged in")
@@ -174,8 +174,9 @@ def put_ingredient():
     ingredient_id = ingredient_result.get("id")
     if not ingredient_id:
         return ingredient_result
-        
-    return dict(status="ok", id=ingredient_id)
+    
+    ingredient = db.ingredient[ingredient_id]
+    return dict(status="ok", ingredient=ingredient.as_dict())
 
 # To search an ingredient
 @action("api/ingredient", method="GET")
