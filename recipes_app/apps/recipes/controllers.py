@@ -1,6 +1,7 @@
 from yatl.helpers import A
 
 from py4web import URL, abort, action, redirect, request
+import requests
 
 from .common import (
     T,
@@ -19,6 +20,7 @@ from .common import (
 @action.uses("index.html", auth.user)
 def index():
     return dict()
+    #return dict(response=auth.get_user()["id"])
 
 # To create a recipe
 @action("api/recipes", method="POST")
@@ -206,15 +208,24 @@ def get_or_create_category(name):
     row = db(db.recipe_type.name ==name).select().first()
     if row:
         return row.id
-    return db.recipe_type.insert_and_validate(name=name)
+    resp = db.recipe_type.validate_and_insert(name=name)
+    return resp["id"]
 
 def get_or_create_ingredient(name):
     row = db(db.ingredient.name ==name).select().first()
     if row:
         return row.id
-    return db.ingredient.insert_and_validate(name=name)
+    resp = db.ingredient.validate_and_insert(name=name)
+    return resp["id"]
 
-def import_meals(n=5):
+
+@action("api/import_meals/<n:int>")
+@action.uses(auth.user, db)
+def import_meals(n=1):
+    user = auth.get_user()
+    if not user:
+        return dict(error="You must be logged in to import meals.")
+
     for _ in range(n):
         res = requests.get("https://www.themealdb.com/api/json/v1/1/random.php")
         meal = res.json()["meals"][0]
@@ -228,30 +239,33 @@ def import_meals(n=5):
         if db(db.recipe.name == name).select().first():
             continue
 
-        recipe_id = db.recipe.insert_and_validate(
+        recipe_id = db.recipe.insert(
             name=name,
             description=instructions,
             image = image_url,
             servings=1,
             instruction_steps=meal.get("strInstructions",""),
-            type_id=type_id
-            #author= ? #probably admin
+            type_id=type_id,
+            author=user["id"]
         )
+        if recipe_id["errors"] != None:
+            return dict(Error=f"Error on insert recipe: {recipe_id["errors"]}")
 
         # Loops through creating or linking an ingredient to the meal
         for j in range(1, 21):
             ing_name = meal.get(f"strIngredient{j}")
             quantity = meal.get(f"strMeasure{j}")
-
             if ing_name and ing_name.strip():
                 ing_id = get_or_create_ingredient(ing_name.strip())
-                db.recipe_id.insert_and_validate(
-                    recipe=recipe_id,
+                resp = db.recipe_ingredient.validate_and_insert(
+                    recipe_id=recipe_id.get("id"),
                     ingredient_id=ing_id,
                     quantity_per_serving=(quantity.strip() if quantity else "")
                 )
-
+                if resp["errors"] != {}:
+                    return dict(Error=f"Error on insert recipe_ingredient: {resp["errors"]}")
 
         db.commit()
+        return dict(success=f"Success on {n} iterations")
 
 
