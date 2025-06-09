@@ -29,31 +29,28 @@ app.config = {
   },
   methods: {
     create_recipe: function () {
-      const self = this;
-
       const options = {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(self.recipe),
+        body: JSON.stringify(this.recipe),
       };
 
       fetch("/api/recipes", options)
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
-            self.recipes.unshift(data.recipe);
-            self.recipe = clone(app.empty_new_recipe); // Reset recipe submission form
+            this.recipes.unshift(data.recipe);
+            this.recipe = clone(app.empty_new_recipe); // Reset recipe submission form
           } else {
-            self.error_message = data.errors;
+            this.error_message = data.errors;
           }
         });
     },
     update_recipe: function (recipe) {
       recipe = clone(recipe);
 
-      const self = this;
       const options = {
         method: "PUT",
         headers: {
@@ -72,17 +69,15 @@ app.config = {
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok" && !data.errors) {
-            self.recipes = data.recipes;
-            self.error_message = "";
-            self.editing = { current: null };
+            this.recipes = data.recipes;
+            this.error_message = "";
+            this.editing = { current: null };
           } else {
-            self.error_message = data.errors;
+            this.error_message = data.errors;
           }
         });
     },
     delete_recipe: function (id) {
-      const self = this;
-
       fetch(`/api/recipes/${id}`, { method: "DELETE" })
         .then((res) => res.json())
         .then((data) => {
@@ -98,35 +93,29 @@ app.config = {
       this.load_ingredients();
     },
     load_recipes: function () {
-      const self = this;
-
       fetch("/api/recipes")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
-            self.recipes = data.recipes;
+            this.recipes = data.recipes;
           }
         });
     },
     load_recipe_types: function () {
-      const self = this;
-
       fetch("/api/recipe_type")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
-            self.recipe_types = data.recipe_types;
+            this.recipe_types = data.recipe_types;
           }
         });
     },
     load_ingredients: function () {
-      const self = this;
-
       fetch("/api/ingredient_list")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
-            self.ingredients = data.ingredients;
+            this.ingredients = data.ingredients;
           }
         });
     },
