@@ -4,6 +4,8 @@ function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
+let app = {};
+
 app.empty_new_recipe = {
   name: "",
   type_id: -1,
@@ -12,25 +14,20 @@ app.empty_new_recipe = {
   instruction_steps: "",
   ingredients: [],
 };
-
-let app = {};
-app.confg = {
+app.config = {
   data: function () {
     return {
       recipe: clone(app.empty_new_recipe),
       recipes: [],
       ingredients: [],
       selected_ingredients: [],
-      types: [],
-      selected_types: [],
+      recipe_types: [],
+      selected_recipe_types: [],
       editing: { current: null },
       error_message: "",
     };
   },
   methods: {
-    load_everything: function () {
-      // this will be used to run the inital gets on the homepage
-    },
     create_recipe: function () {
       const self = this;
 
@@ -45,21 +42,18 @@ app.confg = {
       fetch("/api/recipes", options)
         .then((res) => res.json())
         .then((data) => {
-          self.recipes.unshift({
-            name: data.name,
-            type_id: data.type_id,
-            description: data.description,
-            servings: data.servings,
-            instruction_steps: data.instruction_steps,
-            ingredients: data.ingredients,
-          });
+          if (data.status == "ok") {
+            self.recipes.unshift(data.recipe);
+            self.recipe = clone(app.empty_new_recipe); // Reset recipe submission form
+          } else {
+            self.error_message = data.errors;
+          }
         });
     },
     update_recipe: function (recipe) {
       recipe = clone(recipe);
 
       const self = this;
-
       const options = {
         method: "PUT",
         headers: {
@@ -97,9 +91,48 @@ app.confg = {
           }
         });
     },
+    load_everything: function () {
+      // this will be used to run the inital gets on the homepage
+      this.load_recipes();
+      this.load_recipe_types();
+      this.load_ingredients();
+    },
+    load_recipes: function () {
+      const self = this;
+
+      fetch("/api/recipes")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            self.recipes = data.recipes;
+          }
+        });
+    },
+    load_recipe_types: function () {
+      const self = this;
+
+      fetch("/api/recipe_type")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            self.recipe_types = data.recipe_types;
+          }
+        });
+    },
+    load_ingredients: function () {
+      const self = this;
+
+      fetch("/api/ingredient_list")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            self.ingredients = data.ingredients;
+          }
+        });
+    },
   },
 };
-app.vue = Vue.createApp(app.confg).mount("#app");
+app.vue = Vue.createApp(app.config).mount("#app");
 app.vue.load_everything();
 
 // to handle our mutliple instructions steps, insert the, as an array then do
