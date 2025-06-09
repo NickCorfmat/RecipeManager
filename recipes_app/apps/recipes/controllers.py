@@ -210,7 +210,7 @@ def get_or_create_ingredient(name):
     row = db(db.ingredient.name ==name).select().first()
     if row:
         return row.id
-    return db.recipe_type.insert_and_validate(name=name)
+    return db.ingredient.insert_and_validate(name=name)
 
 def import_meals(n=5):
     for _ in range(n):
@@ -219,8 +219,8 @@ def import_meals(n=5):
 
         name=meal["strMeal"]
         category=meal.get("strCategory", "Misc").strip()
-        type_id = get_or_create_category(category_name)
-        instructions=meal.get("strIntructions","")[:512]
+        type_id = get_or_create_category(category)
+        instructions=meal.get("strInstructions","")[:512]
         image_url=meal.get("strMealThumb", "")
 
         if db(db.recipe.name == name).select().first():
@@ -236,10 +236,10 @@ def import_meals(n=5):
             #author= ? #probably admin
         )
 
-        # Loops through creating or linking an ingredeint to the meal
+        # Loops through creating or linking an ingredient to the meal
         for j in range(1, 21):
             ing_name = meal.get(f"strIngredient{j}")
-            quantity = meal.get(f"strMeasure{i}")
+            quantity = meal.get(f"strMeasure{j}")
 
             if ing_name and ing_name.strip():
                 ing_id = get_or_create_ingredient(ing_name.strip())
