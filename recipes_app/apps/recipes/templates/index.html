@@ -65,8 +65,72 @@
     </div>
   </div>
 
+  <!-- modal for form for recipes -->
+<div class="modal-view" v-if="showForm">
+  <div class="modal-content">
+    <span class="close-modal" @click="closeForm">&times;</span>
+    <h2 class="title is-4">Add new recipe!</h2>
 
+    <form @submit.prevent="submitRecipe">
+      <input 
+        type="text" 
+        class="input" 
+        placeholder="Recipe Name" 
+        v-model="newRecipe.name" 
+        required
+      />
+      <input 
+        type="text" 
+        class="input" 
+        placeholder="Recipe Type" 
+        v-model="newRecipe.type" 
+        required
+      />
+      <textarea 
+        class="textarea" 
+        placeholder="Description" 
+        v-model="newRecipe.description" 
+        required
+      ></textarea>
+      <input 
+        type="text" 
+        class="input" 
+        placeholder="Image URL" 
+        v-model="newRecipe.image_url" 
+      />
+      <h3 class="title is-5">Ingredients</h3>
+      <div v-for="(ingredients, i) in newRecipe.ingredients" :key="i" class="ingredient-row">
+        <input
+          type="text" 
+          class="input" 
+          placeholder="Ingredient Name" 
+          v-model="ingredients.name" 
+          required
+        />
+        <input
+          label="Quantity"
+          type="number"
+          class="input"
+          placeholder="Quantity"
+          v-model="ingredients.quantity"
+          min="0"
+          step="any"
+        />
+      </div>
 
+        <h3 class="title is-5">Directions</h3>
+        <div v-for="(step, i) in newRecipe.instructions" :key="i">
+          <textarea v-model="step.description" requires></textarea>
+        </div>
+        <button type="button" @click="addStep">Add Step</button>
+        <br />
+
+        <button type="submit">Publish Recipe</button>
+    </form>
+  </div>  
+</div>
+
+  <button class="add-recipe-button" @click="showForm = true">+</button>
 </div>
 
 
