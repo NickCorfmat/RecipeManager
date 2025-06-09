@@ -57,7 +57,9 @@ def create_recipe():
             ingredient_id=ing["ingredient_id"],
             quantity_per_serving=ing["quantity"]
         )
-    return dict(status="ok", id=recipe_id)
+    
+    recipe = db.recipe[recipe_id]
+    return dict(status="ok", recipe=recipe.as_dict())
 
 # To search a recipe
 @action("api/recipes", method="GET")
@@ -194,7 +196,7 @@ def get_ingredient():
 @action.uses(db)
 def ingredient_list():
     rows = db(db.ingredient).select()
-    return dict(ingredients=[r.as_dict() for r in rows])
+    return dict(status="ok", ingredients=[r.as_dict() for r in rows])
 
 
 ##################################################################
