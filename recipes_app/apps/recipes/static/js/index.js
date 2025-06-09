@@ -47,7 +47,7 @@ app.confg = {
         .then((data) => {
           self.recipes.unshift({
             name: data.name,
-            type_id: data.type_id,g
+            type_id: data.type_id,
             description: data.description,
             servings: data.servings,
             instruction_steps: data.instruction_steps,
