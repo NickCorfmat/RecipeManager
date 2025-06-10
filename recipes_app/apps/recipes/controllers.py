@@ -45,6 +45,7 @@ def create_recipe():
         description=data["description"],
         servings=data["servings"],
         instruction_steps=data["instruction_steps"],
+        author=user["id"]
     )
 
     # Checks for validate and insert errors when pushing
@@ -192,13 +193,24 @@ def get_ingredient():
 
     return dict(status="ok", ingredient=ingredient.as_dict())
 
-#for testing rn 
+# Block API calls to update ingredient
+@action("api/ingredient/<ingredient_id:int>", method="PUT")
+@action.uses(db)
+def update_ingredient(ingredient_id):
+    return dict(errors="Cannot update ingredient once created")
+
+# Block API calls to delete ingredient
+@action("api/ingredient/<ingredient_id:int>", method="DELETE")
+@action.uses(db)
+def delete_ingredient(ingredient_id):
+    return dict(errors="Cannot delete ingredient once created")
+
+#for testing rn
 @action("api/ingredient_list", method="GET")
 @action.uses(db)
 def ingredient_list():
     rows = db(db.ingredient).select()
     return dict(status="ok", ingredients=[r.as_dict() for r in rows])
-
 
 ##################################################################
 ### Our Script For Filling our DB
