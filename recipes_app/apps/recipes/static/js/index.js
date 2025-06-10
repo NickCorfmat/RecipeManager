@@ -8,7 +8,7 @@ let app = {};
 
 app.empty_new_recipe = {
   name: "",
-  type_id: -1,
+  type: "",
   description: "",
   servings: -1,
   instruction_steps: "",
@@ -32,10 +32,13 @@ app.config = {
   methods: {
     search_recipe: function () {
       this.cancel();
-      const searchStr = this.recipe.name.trim().toLowerCase();
+      const searchString = this.recipe.name.trim().toLowerCase();
 
       this.selected_recipes = this.recipes.filter((recipe) => {
-        recipe.name.toLowerCase().includes(searchStr);
+        const recipeName = recipe.name.toLowerCase().includes(searchString);
+        const recipeType = recipe.type.toLowerCase().includes(searchString);
+
+        return recipeName || recipeType;
       });
     },
     create_recipe: function () {
@@ -72,7 +75,7 @@ app.config = {
         },
         body: JSON.stringify({
           name: recipe.name,
-          type_id: recipe.type_id,
+          type: recipe.type,
           description: recipe.description,
           servings: recipe.servings,
           instruction_steps: recipe.instruction_steps,
@@ -108,7 +111,7 @@ app.config = {
       const searchStr = this.ingredient.name.trim().toLowerCase();
 
       this.selected_ingredients = this.recipes.filter((ingredient) => {
-        ingredient.name.toLowerCase().includes(searchStr);
+        return ingredient.name.toLowerCase().includes(searchStr);
       });
     },
     create_ingredient: function () {
