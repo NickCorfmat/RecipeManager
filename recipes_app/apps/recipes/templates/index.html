@@ -2,6 +2,42 @@
 
 <div class="section">
   <h2>Create a Recipe</h2>
+  <p class="title is-4">Search for recipes</p>
+      <!-- search bar -->
+      <input 
+      type="text" 
+      id="search_bar_input"
+      placeholder="Search recipes by name, type, or ingredient..." 
+      v-model="search_query" 
+      @input="searchRecipes"
+      />
+      <!-- search results -->
+      <div class="search-results">
+      <div 
+      class="recipe-card" 
+      v-for="recipe in recipes" 
+      :key="recipe.id" 
+      @click="openRecipe(recipe)"
+      >
+        <div class="columns">
+          <div class="column is-one-quarter">
+            <img
+              :src="recipe.image_url"
+              alt="Recipe Image"
+              class="recipe-image"
+            />
+          </div>
+          <div class="column">
+            <h3 class="title is-5">{{ recipe.name }} <small class="tag is-info"> {{ recipe.type }}</small></h3>
+            <p>{{ recipe.description }}</p>
+            <p class="has-text-grey-light">{{ recipe.calories }} kcal</p>
+          </div>
+        </div>
+
+        <button type="search_button">Search Recipe</button>
+
+    </div>
+
   <form id="recipe-form">
     <label>Name: <input type="text" id="name"></label><br>
     <label>Type ID: <input type="number" id="type_id"></label><br>
@@ -17,6 +53,30 @@
 </div>
 
 <script>
+  async function searchRecipeByName(name) {
+    console.log("searchRecipeByName()");
+    const url = `/recipes/api/recipes?name=${encodeURIComponent(name)}`;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      console.log("Search result:", data);
+      
+      document.getElementById("search-results").innerHTML = "";
+      if (data.recipes && data.recipes.length > 0) {
+        data.recipes.forEach(recipe => {
+          const div = document.createElement("div");
+          div.innerHTML = `<strong>${recipe.name}</strong><br>${recipe.description}<hr>`;
+          document.getElementById("search-results").appendChild(div);
+        });
+      } else {
+        document.getElementById("search-results").innerHTML = "No recipes found.";
+      }
+      return data;
+    } catch (e) {
+      console.error("Search failed:", e);
+    }
+  }
+
   async function loadRecipes() {
     try {
       console.log("Fetching recipes...");
@@ -40,7 +100,6 @@
       document.getElementById("recipes").textContent = "Error loading recipes.";
     }
   }
-
   document.getElementById("recipe-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     console.log("Submitting recipe...");
@@ -74,7 +133,17 @@
     } catch (e) {
       console.error("Error submitting recipe:", e);
     }
-  });
+  },
+
+  //search bar GET functionality
+  document.querySelector('button[type="search_button"]').addEventListener("click", async (e) => {
+    name = document.getElementById("search_bar_input").value;
+    print("searching for recipe by name:", name);
+    e.preventDefault();
+    const data = await searchRecipeByName(name);
+    
+  })  
+ );
 
   loadRecipes();
 </script>
