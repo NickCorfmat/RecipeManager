@@ -10,15 +10,9 @@ db.define_table(
 )
 
 db.define_table(
-    "recipe_type",
-    Field("name", "string", unique=True, requires=IS_NOT_EMPTY()), # types like maybe breakfast, main dish, dessert, soup
-    Field("description", "text"),
-)
-
-db.define_table(
     "recipe",
     Field("name", "text", requires=IS_NOT_EMPTY()),
-    Field("type_id", "reference recipe_type", requires=IS_NOT_EMPTY()),
+    Field("type", "text", requires=IS_NOT_EMPTY()),
     Field("description", "text"),
     Field("image", "upload"),
     Field("servings", "integer", default=1, requires=IS_INT_IN_RANGE(1,None)),
