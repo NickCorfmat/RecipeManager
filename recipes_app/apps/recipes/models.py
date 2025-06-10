@@ -14,7 +14,7 @@ db.define_table(
     Field("name", "text", requires=IS_NOT_EMPTY()),
     Field("type", "text", requires=IS_NOT_EMPTY()),
     Field("description", "text"),
-    Field("image", "upload", requires=IS_EMPTY_OR(IS_IMAGE(extensions="jpeg","png")), minsize=800,800, maxsize=(1600, 1600)),
+    Field("image", "upload", requires=IS_EMPTY_OR(IS_IMAGE(extensions="jpeg","png")), minsize=(800,800), maxsize=(1600,1600)),
     Field("servings", "integer", default=1, requires=IS_INT_IN_RANGE(1,None)),
     Field("instruction_steps", "text", requires=IS_NOT_EMPTY()),
     Field("author", "reference auth_user", default=lambda: auth.user_id, readable=False, writable=False),
