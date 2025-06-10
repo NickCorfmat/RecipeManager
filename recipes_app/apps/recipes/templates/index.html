@@ -1,18 +1,23 @@
 [[extend 'layout.html']]
 
-<div class="section">
-  <h2>Create a Recipe</h2>
-  <p class="title is-4">Search for recipes</p>
+<div id="app">
+  <div class="section">
+    <div class="container">
+      <p class="title is-4">Search for recipes</p>
       <!-- search bar -->
       <input 
       type="text" 
-      id="search_bar_input"
+      class="input"
       placeholder="Search recipes by name, type, or ingredient..." 
       v-model="search_query" 
       @input="searchRecipes"
       />
-      <!-- search results -->
-      <div class="search-results">
+      <!-- button to browse all recipes optional if we have time -->
+      <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
+    </div>
+
+    <!-- search results -->
+    <div class="search-results">
       <div 
       class="recipe-card" 
       v-for="recipe in recipes" 
@@ -33,10 +38,10 @@
             <p class="has-text-grey-light">{{ recipe.calories }} kcal</p>
           </div>
         </div>
-
-        <button type="search_button">Search Recipe</button>
-
     </div>
+  
+
+</div>
 
   <form id="recipe-form">
     <label>Name: <input type="text" id="name"></label><br>
@@ -53,29 +58,18 @@
 </div>
 
 <script>
-  async function searchRecipeByName(name) {
-    console.log("searchRecipeByName()");
-    const url = `/recipes/api/recipes?name=${encodeURIComponent(name)}`;
-    try {
-      const res = await fetch(url);
-      const data = await res.json();
-      console.log("Search result:", data);
-      
-      document.getElementById("search-results").innerHTML = "";
-      if (data.recipes && data.recipes.length > 0) {
-        data.recipes.forEach(recipe => {
-          const div = document.createElement("div");
-          div.innerHTML = `<strong>${recipe.name}</strong><br>${recipe.description}<hr>`;
-          document.getElementById("search-results").appendChild(div);
-        });
-      } else {
-        document.getElementById("search-results").innerHTML = "No recipes found.";
-      }
-      return data;
-    } catch (e) {
-      console.error("Search failed:", e);
-    }
-  }
+  // async function searchRecipeByName(name) {
+  //   console.log("searchRecipeByName()");
+  //   const url = `/recipes/api/recipes?name=${encodeURIComponent(name)}`;
+  //   try {
+  //     const res = await fetch(url);
+  //     const data = await res.json();
+  //     console.log("result:", data); //convert these recipes based on above frontend vue code
+  //     return data;
+  //   } catch (e) {
+  //     console.error("Search failed:", e);
+  //   }
+  // }
 
   async function loadRecipes() {
     try {
@@ -136,13 +130,13 @@
   },
 
   //search bar GET functionality
-  document.querySelector('button[type="search_button"]').addEventListener("click", async (e) => {
-    name = document.getElementById("search_bar_input").value;
-    print("searching for recipe by name:", name);
-    e.preventDefault();
-    const data = await searchRecipeByName(name);
+  // document.querySelector('button[type="search_button"]').addEventListener("click", async (e) => {
+  //   name = document.getElementById("search_bar_input").value;
+  //   print("searching for recipe by name:", name);
+  //   e.preventDefault();
+  //   const data = await searchRecipeByName(name);
     
-  })  
+  // })  
  );
 
   loadRecipes();
