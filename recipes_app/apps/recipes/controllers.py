@@ -34,14 +34,14 @@ def create_recipe():
 
     # Checks each field for any requirement errors
     data = request.json
-    required_fields = ["name", "type_id", "description", "servings", "instruction_steps", "ingredients"]
+    required_fields = ["name", "type", "description", "servings", "instruction_steps", "ingredients"]
     missing = [field for field in required_fields if data.get(field) is None]
     if missing:
         return dict(errors=f"Missing fields: {', '.join(missing)}")
     
     recipe_result = db.recipe.validate_and_insert(
         name=data["name"],
-        type_id=data["type_id"],
+        type=data["type"],
         description=data["description"],
         servings=data["servings"],
         instruction_steps=data["instruction_steps"],
@@ -67,18 +67,16 @@ def create_recipe():
 @action("api/recipes", method="GET")
 @action.uses(db)
 def get_recipe():
-    # get recipe name and type_id from query
-    name = request.query.get("name")
-    type_id = request.query.get("type_id")
+    # get recipe name and type from query
+    recipe_name = request.query.get("name")
+    recipe_type = request.query.get("type")
 
     # filter recipes by name and type
     query = db.recipe.id > 0
-    if name:
-        query &= db.recipe.name.contains(name)
-    
-    # ensure type_id is of valid type
-    if type_id and type_id.isdigit():
-        query &= db.recipe.type_id==int(type_id)
+    if recipe_name:
+        query &= db.recipe.name.contains(recipe_name)
+    if recipe_type:
+        query &= db.recipe.type.contains(recipe_type)
 
     recipes = [row.as_dict() for row in db(query).select()]
     return dict(status="ok", recipes=recipes)
@@ -108,7 +106,7 @@ def update_recipe(recipe_id):
 
     # update only valid recipe fields
     data = request.json
-    fields = ["name", "type_id", "description", "servings", "instruction_steps"]
+    fields = ["name", "type", "description", "servings", "instruction_steps"]
     valid_data = {key: data[key] for key in fields if key in data}
     
     recipe.update_record(**valid_data)
@@ -141,10 +139,10 @@ def delete_recipe(recipe_id):
 # For searching all recipe types
 @action("api/recipe_type", method="GET")
 @action.uses(db)
-def get_recipe_type():
-    # query all rows in recipe_type db
-    rows = db(db.recipe_type).select()
-    recipe_types = [row.as_dict() for row in rows]
+def get_recipe_types():
+    # retrieve all recipe types (no duplicates)
+    rows = db(db.recipe).select(db.recipe.type.distinct())
+    recipe_types = [row.type for row in rows]
 
     return dict(status="ok", recipe_types=recipe_types)
 
@@ -272,5 +270,3 @@ def import_meals(n):
 
         db.commit()
     return dict(success=f"Success on {n} iterations")
-
-
