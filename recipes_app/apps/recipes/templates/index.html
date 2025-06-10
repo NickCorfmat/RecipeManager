@@ -10,10 +10,11 @@
       class="input"
       placeholder="Search recipes by name, type, or ingredient..." 
       v-model="search_query" 
-      @input="searchRecipes"
+      @input="search_recipe"
       />
       <!-- button to browse all recipes optional if we have time -->
       <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
+      <button type="button" class="button is-link" @click="search_recipe">Search Recipe</button>
     </div>
 
     <!-- search results -->
