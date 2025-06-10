@@ -254,7 +254,7 @@ def import_meals(n):
             author=user["id"]
         )
         if recipe_id["errors"] != None:
-            return dict(Error=f"Error on insert recipe: {recipe_id["errors"]}")
+            return dict(Error=f"Error on insert recipe: {recipe_id['errors']}")
 
         # Loops through creating or linking an ingredient to the meal
         for j in range(1, 21):
@@ -268,7 +268,7 @@ def import_meals(n):
                     quantity_per_serving=(quantity.strip() if quantity else "")
                 )
                 if resp["errors"] != {}:
-                    return dict(Error=f"Error on insert recipe_ingredient: {resp["errors"]}")
+                    return dict(Error=f"Error on insert recipe_ingredient: {resp['errors']}")
 
         db.commit()
     return dict(success=f"Success on {n} iterations")
