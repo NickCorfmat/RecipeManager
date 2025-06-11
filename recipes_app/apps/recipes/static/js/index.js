@@ -83,8 +83,6 @@ app.config = {
       this.editing = { current: recipe, old: clone(recipe) };
     },
     update_recipe: function (recipe) {
-      recipe = clone(recipe);
-
       const options = {
         method: "PUT",
         headers: {
@@ -114,8 +112,8 @@ app.config = {
     cancel: function () {
       // cancel search
     },
-    delete_recipe: function (id) {
-      fetch(`recipes/api/recipes/${id}`, { method: "DELETE" })
+    delete_recipe: function (recipe) {
+      fetch(`recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok" && !data.errors) {
@@ -146,6 +144,25 @@ app.config = {
           if (data.status == "ok") {
             this.ingredients.unshift(data.ingredient);
             this.ingredient = clone(app.empty_new_ingredient); // Reset ingredient submission form
+          } else {
+            this.error_message = data.errors;
+          }
+        });
+    },
+    update_recipe_ingredient: function (recipe) {
+      const options = {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ingredients: this.ingredient }),
+      };
+
+      fetch(`recipes/api/${recipe.id}/ingredient`, options)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            this.ingredient = clone(app.empty_new_ingredient);
           } else {
             this.error_message = data.errors;
           }
