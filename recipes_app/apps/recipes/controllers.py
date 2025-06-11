@@ -24,7 +24,6 @@ from .common import (
 def index():
     user = auth.get_user()
     return dict(user=user)
-    #return dict(response=auth.get_user()["id"])
 
 # To create a recipe
 @action("api/recipes", method="POST")
@@ -132,19 +131,39 @@ def update_recipe_ingredient(recipe_id):
         return dict(errors="Cannot edit other users' recipes")
 
     # retrieve ingredient from json
-    data = request.json
-    ingredient = data.get("ingredient")
-    if not ingredient:
+    data = request.json.get("ingredient")
+    if not data:
         return dict(errors="Error retrieving ingredient")
 
+    # retrieve ingredient from database
+    ingredient_id = data.get("id")
+    ingredient = db.ingredient(ingredient_id)
+
+    # create new ingredient entry if not already in database
+    if not ingredient:
+        ingredient_result = db.ingredient.validate_and_insert(
+            name=data["name"],
+            unit=data["unit"],
+            calories_per_unit=data["calories_per_unit"],
+            description=data["description"],
+        )
+
+        # Checks for validate and insert errors when pushing
+        ingredient_id = ingredient_result.get("id")
+        if not ingredient_id:
+            return dict(errors="Error creating new ingredient")
+
+        ingredient = db.ingredient[ingredient_id]
+    
     # clear link between ingredient and its respective recipe
-    db(db.recipe_ingredient.recipe_id==recipe_id).delete()
+    db((db.recipe_ingredient.recipe_id==recipe_id) &
+        (db.recipe_ingredient.ingredient_id==ingredient_id)).delete()
 
     # create new recipe-ingredient link
     db.recipe_ingredient.validate_and_insert(
         recipe_id=recipe_id,
-        ingredient_id=ing["ingredient_id"],
-        quantity_per_serving=ing["quantity"]
+        ingredient_id=ingredient_id,
+        quantity_per_serving=data["quantity"]
     )
 
     return dict(status="ok")
@@ -162,7 +181,7 @@ def upload_recipe_image(recipe_id):
     if user_id != recipe.author:
         return dict(errors="Cannot edit other users' recipes")
 
-    uploaded_image = request.files["image"]
+    uploaded_image = request.files.get("image")
     if not uploaded_image:
         return dict(errors="Image not found")
 
