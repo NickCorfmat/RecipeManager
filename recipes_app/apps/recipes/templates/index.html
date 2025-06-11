@@ -11,12 +11,12 @@
       class="input"
       placeholder="Search recipes by name or type..." 
       v-model="search_query" 
-      @input="search_recipe"
+      @input="search_recipes"
       />
 
       <!-- button to browse all recipes optional if we have time -->
       <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
-      <button type="button" class="button is-link" @click="search_recipe">Search Recipe</button>
+      <button type="button" class="button is-link" @click="search_recipes">Search Recipe</button>
     </div>
 
     <h2>Recipes</h2>
@@ -25,13 +25,12 @@
       class="recipe-card" 
       v-for="recipe in recipes" 
       :key="recipe.id" 
-      @click="openRecipe(recipe)"
-      >
+      @click="openRecipe(recipe)"> <!-- TODO: implement opening recipe logic -->
         <div class="columns">
           <div class="column is-one-quarter">
             <img
-              :src="recipe.image_url"
-              alt="Recipe Image"
+              :src="[[=URL('download', recipe.image)]]"
+              alt="recipe image"
               class="recipe-image"
             />
           </div>
@@ -51,11 +50,11 @@
   <h2>Submit a Recipe</h2>
   <form id="recipe-form">
     <label>Name: <input type="text" id="name"></label><br>
-    <label>Type ID: <input type="number" id="type_id"></label><br>
+    <label>Type: <input type="text" id="type"></label><br>
     <label>Description: <input type="text" id="description"></label><br>
-    <label>Servings: <input type="number" id="servings"></label><br>
+    <label>Servings: <input type="number" id="servings" min="0"></label><br>
     <label>Instruction Steps: <input type="text" id="instruction_steps"></label><br>
-    <label>Ingredients (JSON): <input type="text" id="ingredients"></label><br>
+    <label>Ingredients: <input type="text" id="ingredients"></label><br>
     <button type="submit">Submit Recipe</button>
   </form>
 </div>

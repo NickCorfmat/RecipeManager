@@ -155,7 +155,7 @@ app.config = {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ingredients: this.ingredient }),
+        body: JSON.stringify({ ingredient: this.ingredient }),
       };
 
       fetch(`recipes/api/${recipe.id}/ingredient`, options)
