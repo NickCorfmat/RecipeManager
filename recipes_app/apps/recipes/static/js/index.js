@@ -10,7 +10,7 @@ app.empty_new_recipe = {
   name: "",
   type: "",
   description: "",
-  servings: -1,
+  servings: 0,
   instruction_steps: "",
   ingredients: [],
 };
@@ -34,33 +34,30 @@ app.config = {
       recipe_types: [],
       selected_recipe_types: [],
       editing: { current: null },
+      search_query: "",
       error_message: "",
     };
   },
   methods: {
-    searchRecipes: function () {
+    search_recipes: function () {
       const query = this.search_query.toLowerCase().trim();
       if (!query) {
         this.selected_recipes = [];
         return;
       }
 
-      fetch(`/recipes/api/recipes?name=${encodeURIComponent(query)}`)
-        .then(res => res.json())
-        .then(data => {
+      fetch(
+        `/recipes/api/recipes?name=${encodeURIComponent(
+          query
+        )}&type=${encodeURIComponent(query)}`
+      )
+        .then((res) => res.json())
+        .then((data) => {
           if (data.status === "ok") {
-            this.recipes = data.recipes;
+            this.selected_recipes = data.recipes;
           }
         });
     },
-    // search_recipe: function () {
-    //   this.cancel();
-    //   const searchStr = this.recipe.name.trim().toLowerCase();
-
-    //   this.selected_recipes = this.recipes.filter((recipe) => {
-    //     recipe.name.toLowerCase().includes(searchStr);
-    //   });
-    // },
     create_recipe: function () {
       const options = {
         method: "POST",
