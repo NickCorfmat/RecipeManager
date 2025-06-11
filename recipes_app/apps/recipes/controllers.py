@@ -118,8 +118,40 @@ def update_recipe(recipe_id):
 
     return dict(status="ok", id=recipe_id)
 
+# For updating links between recipes and ingredients
+@action("api/recipes/<recipe_id:int>/ingredients", method="PUT")
+@action.uses(auth.user, db)
+def update_recipe_ingredients(recipe_id):
+    recipe = db.recipe[recipe_id]
+    if not recipe:
+        return dict(errors="Recipe not found")
+
+    # check for recipe ownership
+    user_id = auth.current_user.get("id")
+    if user_id != recipe.author:
+        return dict(errors="Cannot edit other users' recipes")
+
+    # retrieve ingredients list from json
+    data = request.json
+    ingredients = data.get("ingredients", [])
+    if not ingredients:
+        return dict(errors="Error retrieving ingredients list")
+
+    # clear all links between ingredients and their respective recipes
+    db(db.recipe_ingredient).select(recipe_ingredient.recipe_id==recipe_id).delete()
+
+    # add updated ingredients list
+    for ing in ingredients:
+        db.recipe_ingredient.validate_and_insert(
+            recipe_id=recipe_id,
+            ingredient_id=ing["ingredient_id"],
+            quantity_per_serving=ing["quantity"]
+        )
+
+    return dict(status="ok")
+
 # To upload a recipe image
-@action("api/recipes/<recipe_id:int>/new_image", method="PUT")
+@action("api/recipes/<recipe_id:int>/new_image", method="POST")
 @action.uses(auth.user, db)
 def upload_recipe_image(recipe_id):
     recipe = db.recipe[recipe_id]
@@ -237,9 +269,6 @@ def delete_ingredient(ingredient_id):
 def ingredient_list():
     rows = db(db.ingredient).select()
     return dict(status="ok", ingredients=[r.as_dict() for r in rows])
-
-# Helpers
-
 
 ##################################################################
 ### Our Script For Filling our DB
