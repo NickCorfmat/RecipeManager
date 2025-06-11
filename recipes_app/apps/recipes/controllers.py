@@ -118,10 +118,10 @@ def update_recipe(recipe_id):
 
     return dict(status="ok", id=recipe_id)
 
-# For updating links between recipes and ingredients
-@action("api/recipes/<recipe_id:int>/ingredients", method="PUT")
+# For updating link between recipe and ingredient
+@action("api/recipes/<recipe_id:int>/ingredient", method="PUT")
 @action.uses(auth.user, db)
-def update_recipe_ingredients(recipe_id):
+def update_recipe_ingredient(recipe_id):
     recipe = db.recipe[recipe_id]
     if not recipe:
         return dict(errors="Recipe not found")
@@ -131,22 +131,21 @@ def update_recipe_ingredients(recipe_id):
     if user_id != recipe.author:
         return dict(errors="Cannot edit other users' recipes")
 
-    # retrieve ingredients list from json
+    # retrieve ingredient from json
     data = request.json
-    ingredients = data.get("ingredients", [])
-    if not ingredients:
-        return dict(errors="Error retrieving ingredients list")
+    ingredient = data.get("ingredient")
+    if not ingredient:
+        return dict(errors="Error retrieving ingredient")
 
-    # clear all links between ingredients and their respective recipes
-    db(db.recipe_ingredient).select(recipe_ingredient.recipe_id==recipe_id).delete()
+    # clear link between ingredient and its respective recipe
+    db(db.recipe_ingredient.recipe_id==recipe_id).delete()
 
-    # add updated ingredients list
-    for ing in ingredients:
-        db.recipe_ingredient.validate_and_insert(
-            recipe_id=recipe_id,
-            ingredient_id=ing["ingredient_id"],
-            quantity_per_serving=ing["quantity"]
-        )
+    # create new recipe-ingredient link
+    db.recipe_ingredient.validate_and_insert(
+        recipe_id=recipe_id,
+        ingredient_id=ing["ingredient_id"],
+        quantity_per_serving=ing["quantity"]
+    )
 
     return dict(status="ok")
 
