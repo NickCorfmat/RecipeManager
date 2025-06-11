@@ -118,6 +118,28 @@ def update_recipe(recipe_id):
 
     return dict(status="ok", id=recipe_id)
 
+# To upload a recipe image
+@action("api/recipes/<recipe_id:int>/new_image", method="PUT")
+@action.uses(auth.user, db)
+def upload_recipe_image(recipe_id):
+    recipe = db.recipe[recipe_id]
+    if not recipe:
+        return dict(errors="Recipe not found")
+
+    # check for recipe ownership
+    user_id = auth.current_user.get("id")
+    if user_id != recipe.author:
+        return dict(errors="Cannot edit other users' recipes")
+
+    uploaded_image = request.files["image"]
+    if not uploaded_image:
+        return dict(errors="Image not found")
+
+    image_path = uploaded_image[len("recipe.image")]
+
+    recipe.update_record(image=image_path)
+    return dict(status="ok", image=image_path)
+
 # For deleting a recipe, requires ownership
 @action("api/recipes/<recipe_id:int>", method="DELETE")
 @action.uses(auth.user, db)
@@ -215,6 +237,9 @@ def delete_ingredient(ingredient_id):
 def ingredient_list():
     rows = db(db.ingredient).select()
     return dict(status="ok", ingredients=[r.as_dict() for r in rows])
+
+# Helpers
+
 
 ##################################################################
 ### Our Script For Filling our DB
