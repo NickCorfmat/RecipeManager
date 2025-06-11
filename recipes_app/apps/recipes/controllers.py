@@ -291,7 +291,7 @@ def import_meals(n):
             author=user["id"]
         )
         if recipe_id["errors"] != None:
-            return dict(Error=f"Error on insert recipe: {recipe_id["errors"]}")
+            return dict(Error=f"Error on insert recipe: {recipe_id['errors']}")
 
         total_calories=0
         # Loops through creating or linking an ingredient to the meal
@@ -309,7 +309,7 @@ def import_meals(n):
                 )
                 total_calories += ing_calories * quantity
                 if resp["errors"] != {}:
-                    return dict(Error=f"Error on insert recipe_ingredient: {resp["errors"]}")
+                    return dict(Error=f"Error on insert recipe_ingredient: {resp['errors']}")
 
         db(db.recipe.id == recipe_id).update(total_calories=total_calories)
         db.commit()

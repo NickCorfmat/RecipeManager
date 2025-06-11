@@ -38,17 +38,29 @@ app.config = {
     };
   },
   methods: {
-    search_recipe: function () {
-      this.cancel();
-      const searchString = this.recipe.name.trim().toLowerCase();
+    searchRecipes: function () {
+      const query = this.search_query.toLowerCase().trim();
+      if (!query) {
+        this.selected_recipes = [];
+        return;
+      }
 
-      this.selected_recipes = this.recipes.filter((recipe) => {
-        const recipeName = recipe.name.toLowerCase().includes(searchString);
-        const recipeType = recipe.type.toLowerCase().includes(searchString);
-
-        return recipeName || recipeType;
-      });
+      fetch(`/recipes/api/recipes?name=${encodeURIComponent(query)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "ok") {
+            this.recipes = data.recipes;
+          }
+        });
     },
+    // search_recipe: function () {
+    //   this.cancel();
+    //   const searchStr = this.recipe.name.trim().toLowerCase();
+
+    //   this.selected_recipes = this.recipes.filter((recipe) => {
+    //     recipe.name.toLowerCase().includes(searchStr);
+    //   });
+    // },
     create_recipe: function () {
       const options = {
         method: "POST",
@@ -58,7 +70,7 @@ app.config = {
         body: JSON.stringify(this.recipe),
       };
 
-      fetch("/api/recipes", options)
+      fetch("recipes/api/recipes", options)
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -90,7 +102,7 @@ app.config = {
         }),
       };
 
-      fetch(`/api/recipes/${recipe.id}`, options)
+      fetch(`recipes/api/recipes/${recipe.id}`, options)
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok" && !data.errors) {
@@ -106,7 +118,7 @@ app.config = {
       // cancel search
     },
     delete_recipe: function (id) {
-      fetch(`/api/recipes/${id}`, { method: "DELETE" })
+      fetch(`recipes/api/recipes/${id}`, { method: "DELETE" })
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok" && !data.errors) {
@@ -131,7 +143,7 @@ app.config = {
         body: JSON.stringify(this.ingredient),
       };
 
-      fetch("/api/ingredient", options)
+      fetch("recipes/api/ingredient", options)
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -149,7 +161,7 @@ app.config = {
       this.load_ingredients();
     },
     load_recipes: function () {
-      fetch("/api/recipes")
+      fetch("recipes/api/recipes")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -158,7 +170,7 @@ app.config = {
         });
     },
     load_recipe_types: function () {
-      fetch("/api/recipe_type")
+      fetch("recipes/api/recipe_type")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -167,7 +179,7 @@ app.config = {
         });
     },
     load_ingredients: function () {
-      fetch("/api/ingredient_list")
+      fetch("recipes/api/ingredient_list")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
