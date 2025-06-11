@@ -3,6 +3,9 @@ from yatl.helpers import A
 from py4web import URL, abort, action, redirect, request
 import requests
 
+import re
+from fractions import Fraction
+
 from .common import (
     T,
     auth,
@@ -17,9 +20,10 @@ from .common import (
 
 #because this page should render dynamically we need to return from template index.html not from static/index.html 
 @action("index")
-@action.uses("index.html", auth.user)
+@action.uses("index.html", auth)
 def index():
-    return dict()
+    user = auth.get_user()
+    return dict(user=user)
     #return dict(response=auth.get_user()["id"])
 
 # To create a recipe
@@ -34,17 +38,18 @@ def create_recipe():
 
     # Checks each field for any requirement errors
     data = request.json
-    required_fields = ["name", "type_id", "description", "servings", "instruction_steps", "ingredients"]
+    required_fields = ["name", "type", "description", "servings", "instruction_steps", "ingredients"]
     missing = [field for field in required_fields if data.get(field) is None]
     if missing:
         return dict(errors=f"Missing fields: {', '.join(missing)}")
     
     recipe_result = db.recipe.validate_and_insert(
         name=data["name"],
-        type_id=data["type_id"],
+        type=data["type"],
         description=data["description"],
         servings=data["servings"],
         instruction_steps=data["instruction_steps"],
+        author=user["id"]
     )
 
     # Checks for validate and insert errors when pushing
@@ -67,18 +72,16 @@ def create_recipe():
 @action("api/recipes", method="GET")
 @action.uses(db)
 def get_recipe():
-    # get recipe name and type_id from query
-    name = request.query.get("name")
-    type_id = request.query.get("type_id")
+    # get recipe name and type from query
+    recipe_name = request.query.get("name")
+    recipe_type = request.query.get("type")
 
     # filter recipes by name and type
     query = db.recipe.id > 0
-    if name:
-        query &= db.recipe.name.contains(name)
-    
-    # ensure type_id is of valid type
-    if type_id and type_id.isdigit():
-        query &= db.recipe.type_id==int(type_id)
+    if recipe_name:
+        query &= db.recipe.name.contains(recipe_name)
+    if recipe_type:
+        query &= db.recipe.type.contains(recipe_type)
 
     recipes = [row.as_dict() for row in db(query).select()]
     return dict(status="ok", recipes=recipes)
@@ -108,7 +111,7 @@ def update_recipe(recipe_id):
 
     # update only valid recipe fields
     data = request.json
-    fields = ["name", "type_id", "description", "servings", "instruction_steps"]
+    fields = ["name", "type", "description", "servings", "instruction_steps"]
     valid_data = {key: data[key] for key in fields if key in data}
     
     recipe.update_record(**valid_data)
@@ -141,10 +144,10 @@ def delete_recipe(recipe_id):
 # For searching all recipe types
 @action("api/recipe_type", method="GET")
 @action.uses(db)
-def get_recipe_type():
-    # query all rows in recipe_type db
-    rows = db(db.recipe_type).select()
-    recipe_types = [row.as_dict() for row in rows]
+def get_recipe_types():
+    # retrieve all recipe types (no duplicates)
+    rows = db(db.recipe).select(db.recipe.type.distinct())
+    recipe_types = [row.type for row in rows]
 
     return dict(status="ok", recipe_types=recipe_types)
 
@@ -194,30 +197,65 @@ def get_ingredient():
 
     return dict(status="ok", ingredient=ingredient.as_dict())
 
-#for testing rn 
+# Block API calls to update ingredient
+@action("api/ingredient/<ingredient_id:int>", method="PUT")
+@action.uses(db)
+def update_ingredient(ingredient_id):
+    return dict(errors="Cannot update ingredient once created")
+
+# Block API calls to delete ingredient
+@action("api/ingredient/<ingredient_id:int>", method="DELETE")
+@action.uses(db)
+def delete_ingredient(ingredient_id):
+    return dict(errors="Cannot delete ingredient once created")
+
+#for testing rn
 @action("api/ingredient_list", method="GET")
 @action.uses(db)
 def ingredient_list():
     rows = db(db.ingredient).select()
     return dict(status="ok", ingredients=[r.as_dict() for r in rows])
 
-
 ##################################################################
 ### Our Script For Filling our DB
 ##################################################################
-def get_or_create_category(name):
-    row = db(db.recipe_type.name ==name).select().first()
-    if row:
-        return row.id
-    resp = db.recipe_type.validate_and_insert(name=name)
-    return resp["id"]
 
-def get_or_create_ingredient(name):
+def get_or_create_ingredient(name, calories, unit):
     row = db(db.ingredient.name ==name).select().first()
     if row:
         return row.id
-    resp = db.ingredient.validate_and_insert(name=name)
+    resp = db.ingredient.validate_and_insert(name=name, calories_per_unit=calories, unit=unit)
+    if resp["errors"] != {}:
+        print(f"Error on insert recipe_ingredient: {resp["errors"]}")
+
     return resp["id"]
+
+def get_quantity_unit(qps):
+    if not qps:
+        return 1.0, "whole"
+    qps = qps.strip()
+
+    # Match a fraction or a decimal or integer at the start
+    match = re.match(r"^(\d+\s\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(.*)", qps)
+    
+    if match:
+        quantity_str, unit = match.groups()
+        
+        # Handle mixed fractions like "1 1/2"
+        if ' ' in quantity_str:
+            whole, frac = quantity_str.split()
+            quantity = float(whole) + float(Fraction(frac))
+        elif '/' in quantity_str:
+            quantity = float(Fraction(quantity_str))
+        else:
+            quantity = float(quantity_str)
+    else:
+        quantity = 1.0
+        unit = qps
+
+    unit = unit.strip() if unit != "" else "whole"
+    return quantity, unit
+
 
 
 @action("api/import_meals/<n:int>")
@@ -233,7 +271,6 @@ def import_meals(n):
 
         name=meal["strMeal"]
         category=meal.get("strCategory", "Misc").strip()
-        type_id = get_or_create_category(category)
         instructions=meal.get("strInstructions","")[:512]
         image_url=meal.get("strMealThumb", "")
         tags=meal.get("strTags", "")
@@ -246,31 +283,34 @@ def import_meals(n):
 
         recipe_id = db.recipe.insert(
             name=name,
+            type=category,
             description=description,
             image = image_url,
             servings=1,
             instruction_steps=instructions,
-            type_id=type_id,
             author=user["id"]
         )
         if recipe_id["errors"] != None:
             return dict(Error=f"Error on insert recipe: {recipe_id['errors']}")
 
+        total_calories=0
         # Loops through creating or linking an ingredient to the meal
         for j in range(1, 21):
             ing_name = meal.get(f"strIngredient{j}")
-            quantity = meal.get(f"strMeasure{j}")
+            qps = meal.get(f"strMeasure{j}")
+            quantity, unit = get_quantity_unit(qps)
             if ing_name and ing_name.strip():
-                ing_id = get_or_create_ingredient(ing_name.strip())
+                ing_calories = len(ing_name)
+                ing_id = get_or_create_ingredient(ing_name.strip(), ing_calories, unit)
                 resp = db.recipe_ingredient.validate_and_insert(
                     recipe_id=recipe_id.get("id"),
                     ingredient_id=ing_id,
-                    quantity_per_serving=(quantity.strip() if quantity else "")
+                    quantity_per_serving=(str(quantity) if quantity else "1")
                 )
+                total_calories += ing_calories * quantity
                 if resp["errors"] != {}:
                     return dict(Error=f"Error on insert recipe_ingredient: {resp['errors']}")
 
+        db(db.recipe.id == recipe_id).update(total_calories=total_calories)
         db.commit()
     return dict(success=f"Success on {n} iterations")
-
-

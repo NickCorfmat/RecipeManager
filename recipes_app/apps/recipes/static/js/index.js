@@ -8,17 +8,25 @@ let app = {};
 
 app.empty_new_recipe = {
   name: "",
-  type_id: -1,
+  type: "",
   description: "",
   servings: -1,
   instruction_steps: "",
   ingredients: [],
 };
+
+app.empty_new_ingredient = {
+  name: "",
+  unit: "",
+  calories_per_unit: 0,
+  description: "",
+};
+
 app.config = {
   data: function () {
     return {
       recipe: clone(app.empty_new_recipe),
-      ingredient: "",
+      ingredient: clone(app.empty_new_ingredient),
       recipes: [],
       selected_recipes: [],
       ingredients: [],
@@ -87,7 +95,7 @@ app.config = {
         },
         body: JSON.stringify({
           name: recipe.name,
-          type_id: recipe.type_id,
+          type: recipe.type,
           description: recipe.description,
           servings: recipe.servings,
           instruction_steps: recipe.instruction_steps,
@@ -120,10 +128,10 @@ app.config = {
     },
     search_ingredient: function () {
       this.cancel();
-      const searchStr = this.ingredient.name.trim().toLowerCase();
+      const searchString = this.ingredient.name.trim().toLowerCase();
 
-      this.selected_ingredients = this.recipes.filter((ingredient) => {
-        ingredient.name.toLowerCase().includes(searchStr);
+      this.selected_ingredients = this.ingredients.filter((ingredient) => {
+        return ingredient.name.toLowerCase().includes(searchString);
       });
     },
     create_ingredient: function () {
@@ -140,7 +148,7 @@ app.config = {
         .then((data) => {
           if (data.status == "ok") {
             this.ingredients.unshift(data.ingredient);
-            this.ingredient = ""; // Reset ingredient submission form
+            this.ingredient = clone(app.empty_new_ingredient); // Reset ingredient submission form
           } else {
             this.error_message = data.errors;
           }
