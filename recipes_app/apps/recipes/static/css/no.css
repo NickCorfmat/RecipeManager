@@ -23,6 +23,36 @@
  global style
  ****************************************************/
 
+:root {
+    /* color palette from pdf */
+    --filter-purple: #8B7EC8;
+    --filter-pink: #E8A4C8;
+    --filter-blue: #7BB3E8;
+    --filter-gray: #B8B8B8;
+    --filter-green: #81C784;
+    --filter-red: #E57373;
+    --filter-orange: #FFB74D;
+    --filter-teal: #4DB6AC;
+    --filter-navy: #5C6BC0;
+    --filter-brown: #A1887F;
+    --filter-yellow: #FFF176;
+    --filter-olive: #8BC34A;
+
+    /* base  */
+    --white: #ffffff;
+    --black: #000000;
+    --light-gray: #f5f5f5;
+    --medium-gray: #666666;
+    --dark-gray: #333333;
+    --border-gray: #dddddd;
+
+    /* layout */
+    --container-width: 1200px;
+    --border-radius: 8px;
+    --box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 *, *:after, *:before {
   border:0;
   margin:0;
@@ -556,6 +586,249 @@ ul.tags-list li {
 ul.tags-list li[data-selected=true] {
   opacity: 1.0;
 }
+
+
+/*************************************************
+  Search section
+**************************************************
+/* search section */
+.search-section {
+    padding: 40px 0;
+    background: var(--white);
+}
+
+.search-container {
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+/*  active filter tags */
+.search-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-bottom: 1.5rem;
+    min-height: 45px;
+    justify-content: center;
+    align-items: center;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 1.2rem;
+    border-radius: 30px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: white;
+    animation: tagSlideIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: default;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.tag-ingredient {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+}
+
+.tag-type {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.tag-close {
+    cursor: pointer;
+    font-weight: bold;
+    opacity: 0.8;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    transition: all 0.2s ease;
+}
+
+.tag-close:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+@keyframes tagSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.5) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* search input area */
+.search-input-wrapper {
+    position: relative;
+    max-width: 600px;
+    margin: 0 auto 15px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 2px solid var(--black);
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-family: var(--font-family);
+    outline: none;
+    background: var(--white);
+}
+
+.search-input:focus {
+    border-color: var(--filter-blue);
+    box-shadow: 0 0 0 3px rgba(123, 179, 232, 0.2);
+}
+
+.search-description {
+    color: var(--medium-gray);
+    font-size: 0.9rem;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+/* suggestions dropdown panel */
+.suggestions-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--white);
+    border: 2px solid var(--border-gray);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    margin-top: 5px;
+    z-index: 10;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.suggestion-item {
+    padding: 12px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--light-gray);
+    transition: background 0.2s ease;
+}
+
+.suggestion-item:hover {
+    background: var(--light-gray);
+}
+
+.suggestion-item:last-child {
+    border-bottom: none;
+}
+
+.filter-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 30px;
+    background: var(--light-gray);
+    padding: 30px;
+    border-radius: var(--border-radius);
+}
+
+.filter-column {
+    text-align: center;
+}
+
+.filter-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--black);
+}
+
+.filter-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.filter-box {
+    aspect-ratio: 2.5/1;
+    border: 2px solid var(--black);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--white);
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    min-height: 45px;
+}
+
+.filter-box:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--box-shadow);
+}
+
+.filter-box.active {
+    border-width: 3px;
+    transform: scale(1.05);
+    box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+}
+
+.filter-box:nth-child(1) { background: var(--filter-purple); }
+.filter-box:nth-child(2) { background: var(--filter-orange); }
+.filter-box:nth-child(3) { background: var(--filter-navy); }
+.filter-box:nth-child(4) { background: var(--filter-pink); }
+.filter-box:nth-child(5) { background: var(--filter-brown); }
+.filter-box:nth-child(6) { background: var(--filter-olive); }
+.filter-box:nth-child(7) { background: var(--filter-blue); }
+.filter-box:nth-child(8) { background: var(--filter-gray); }
+.filter-box:nth-child(9) { background: var(--filter-green); }
+
+/* dropdown wrapper for more options */
+.more-dropdown-wrapper {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* styled select dropdown */
+.filter-dropdown {
+    width: 100%;
+    padding: 12px 20px;
+    border: 2px solid var(--border-gray);
+    border-radius: 25px;
+    background: var(--white);
+    font-size: 1rem;
+    font-family: var(--font-family);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-height: 45px;
+}
+
+.filter-dropdown:hover {
+    border-color: var(--black);
+}
+
+.filter-dropdown:focus {
+    outline: none;
+    border-color: var(--filter-blue);
+    box-shadow: 0 0 0 3px rgba(123, 179, 232, 0.2);
+}
+
+
 
 
 /*************************************************
