@@ -90,7 +90,7 @@ def get_recipe_detail(recipe_id):
     if not recipe:
         return dict(errors="Recipe not found")
 
-    return recipe.as_dict()
+    return dict(status="ok", recipe=recipe.as_dict())
 
 # For updating a recipe, requires the user be the owner
 @action("api/recipes/<recipe_id:int>", method="PUT")
