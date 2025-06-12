@@ -375,6 +375,5 @@ def import_meals(n):
                 if resp["errors"] != {}:
                     return dict(Error=f"Error on insert recipe_ingredient: {resp['errors']}")
 
-        db(db.recipe.id == recipe_id).update(total_calories=total_calories)
         db.commit()
     return dict(success=f"Success on {n} iterations")
