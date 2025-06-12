@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024.7 366.37">
+  <defs>
+    <style>
+      .cls-1 {
+        letter-spacing: -.02em;
+      }
+
+      .cls-1, .cls-2, .cls-3, .cls-4, .cls-5 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        letter-spacing: 0em;
+      }
+
+      .cls-3 {
+        letter-spacing: 0em;
+      }
+
+      .cls-4, .cls-6, .cls-7 {
+        letter-spacing: 0em;
+      }
+
+      .cls-5, .cls-8 {
+        letter-spacing: 0em;
+      }
+
+      .cls-9 {
+        font-family: Baloo2-Bold, 'Baloo 2';
+        font-size: 136.06px;
+        font-weight: 700;
+      }
+
+      .cls-8, .cls-6 {
+        fill: #0071bc;
+      }
+    </style>
+  </defs>
+  <rect width="1024.7" height="366.37"/>
+  <text class="cls-9" transform="translate(114.09 214)"><tspan class="cls-6" x="0" y="0">&lt; </tspan><tspan class="cls-3" x="91.84" y="0">1</tspan><tspan class="cls-4" x="143.68" y="0">8 </tspan><tspan class="cls-1" x="245.73" y="0">r</tspan><tspan class="cls-5" x="297.7" y="0">ecip</tspan><tspan class="cls-2" x="550.5" y="0">e</tspan><tspan class="cls-4" x="623.7" y="0">s</tspan><tspan class="cls-7" x="688.6" y="0"> </tspan><tspan class="cls-8" x="715" y="0">&gt;</tspan></text>
+</svg>

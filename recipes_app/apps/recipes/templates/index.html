@@ -5,73 +5,338 @@
 
 <div id="app">
   <div class="section">
-    <div class="container">
+    <!-- <div class="container">
       <p class="title is-4">Search for recipes</p>
-
-      <!-- search recipe -->
       <input 
       type="text" 
-      class="input"
-      placeholder="Search recipes by name or type..." 
-      v-model="recipe_search_query" 
+      class="intput"
+      placeholder="Search recipes by name, type, or ingredient..." 
+      v-model="search_query" 
+      @input="searchRecipes"
       />
-
+    </div> -->
       <!-- button to browse all recipes optional if we have time -->
       <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
-      <button type="button" class="button is-link" @click="search_recipes">Search Recipe</button>
+    <section class="search-section">
+      <div class="container">
+        <div class="search-container">
+          <!-- selected tags -->
+          <div class="search-tags">
+            <span class="tag" v-for="(tag, index) in selectedTags" :key="index"> 
+              {{ tag }}
+              <button class="delete is-small" @click="removeTag(index)"></button>
 
-      <!-- search ingredient -->
-      <input 
-      type="text" 
-      class="input"
-      placeholder="Search ingredient..." 
-      v-model="ingredient_search_query" 
-      />
+            </span>
+          </div>
 
-      <button type="button" class="button is-link" @click="search_ingredients">Search Ingredient</button>
-    </div>
+          <!-- search input -->
+          <div class="search-input-wrapper">
+            <input type="text" id="search-input" class="search-input" placeholder="Search recipes..." v-model="search_query" @input="onSearchInput" autocomplete="off">
+            <div id="suggestions-panel" class="suggestions-panel" v-if="filteredSuggestions.length > 0">
+              <div v-for="(suggestion, index) in filteredSuggestions" :key="index" class="suggestion-item" @click="addTag(suggestion)">
+                {{ suggestion }}
+              </div>
+            </div>
+          </div>
 
-    <h2>Recipes</h2>
+          <p class="search-description">
+            Search by ingredients & type or ingredients or type
+          </p>
+        </div>
+      <!-- filter panels -->
+      <div class="filter-panels">
+        <!-- Ingredients filter panel -->
+        <div class="filter-column">
+          <h3 class="filter-title">Ingredients...</h3>
+          <div class="filter-content">
+            <div class="filter-grid">
+              <span class="tag" v-for="(ingredient, index) in selectedIngredients" :key="index">
+                {{ ingredient }}
+                <button class="delete is-small" @click="removeIngredient(index)"></button>
+              </span>
+            </div>
+
+            <div class="more-dropdown-wrapper">
+              <select v-model="ingredientSelection" class="filter-dropdown" @change="addIngredient">
+                <option disabled value="">More ingredients...</option>
+                <option v-for="ing in ingredientOptions" :key="ing" :value="ing">
+                  {{ ing }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- Type filter panel -->
+        <div class="filter-column">
+          <h3 class="filter-title">Type...</h3>
+          <div class="filter-content">
+            <div class="filter-grid">
+              <span class="tag" v-for="(type, index) in selectedTypes" :key="index">
+                {{ type }}
+                <button class="delete is-small" @click="removeType(index)"></button>
+              </span>
+            </div>
+            
+            <div class="more-dropdown-wrapper">
+              <select v-model="typeSelection" class="filter-dropdown" @change="addType">
+                <option disabled value="">More types...</option>
+                <option v-for="type in typeOptions" :key="type" :value="type">
+                  {{ type }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- browse all(?) + clear filters buttons -->
+      <div class="browse-section">
+        <button class="browse-button" @click="browseAllRecipes">
+          Browse All Recipes
+        </button>
+      </div>
+      <div class="clear-selection" v-if="hasFilters">
+        <button class="clear-all-button" @click="clearAllFilters">
+          Clear All Filters
+        </button>
+      </div>
+     </div>
+
+
+    </section>
+
+    <!-- search results -->
     <div class="search-results">
       <div 
       class="recipe-card" 
       v-for="recipe in recipes" 
       :key="recipe.id" 
-      @click="openRecipe(recipe)"> <!-- TODO: implement opening recipe logic -->
+      @click="openRecipe(recipe)"
+      >
         <div class="columns">
           <div class="column is-one-quarter">
             <img
-            v-if="recipe.image"
-            :src="recipe.image"
-            alt="recipe image"
-            class="recipe-image"
+              :src="recipe.image_url"
+              alt="Recipe Image"
+              class="recipe-image"
             />
           </div>
           <div class="column">
-            <h3 class="title is-5">
-              {{ recipe.name }}
-              <small class="tag is-info"> {{ recipe.type }}</small>
-            </h3>
+            <h3 class="title is-5">{{ recipe.name }} <small class="tag is-info"> {{ recipe.type }}</small></h3>
             <p>{{ recipe.description }}</p>
             <p class="has-text-grey-light">{{ recipe.calories }} kcal</p>
           </div>
         </div>
       </div>
     </div>
+      
+    <!-- Modal popup for full recipe info -->
+     <div class="modal-view" v-if="selectedRecipe">
+        <div class="modal-content">
+        <span class="close-modal" @click="closeRecipe">&times;</span>
+
+        <!-- Title & image -->
+        <h2 class="title is-4">{{ selectedRecipe.name }}</h2>
+        <img 
+          :src="selectedRecipe.image_url || '/static/default_recipe.jpg'" 
+            alt="Recipe Image" 
+            class="recipe-image-large" 
+        />
+
+        <!-- Tags for recipe type(s) -->
+        <div class="tags mb-3">
+          <span 
+            class="tag is-info is-light" 
+            v-for="(type, index) in selectedRecipe.type" 
+            :key="index"
+          >
+            {{ type.name || type }}
+          </span>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-4">
+          <h3 class="title is-5">Description</h3>
+          <p>{{ selectedRecipe.description }}</p>
+        </div>
+
+        <!-- Ingredients -->
+        <div class="mb-4">
+          <h3 class="title is-5">Ingredients</h3>
+          <ul class="ingredient-list ml-4">
+            <li 
+              v-for="(ingredient, index) in selectedRecipe.ingredients" 
+              :key="index"
+              >
+                • {{ ingredient.name }} 
+                <span v-if="ingredient.quantity">
+                  ({{ ingredient.quantity }}{{ ingredient.unit ? ' ' + ingredient.unit : '' }})
+                </span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Instructions -->
+        <div class="mb-4">
+          <h3 class="title is-5">Instructions</h3>
+          <ol class="ml-4">
+            <li 
+              v-for="(step, index) in selectedRecipe.instructions" 
+              :key="index"
+            >
+              {{ step.description }}
+            </li>
+          </ol>
+        </div>
+
+        <!-- Nutrition -->
+        <div class="mb-4" v-if="selectedRecipe.calories">
+          <h3 class="title is-5">Nutrition</h3>
+          <p class="has-text-grey-light">
+            Calories: {{ selectedRecipe.calories }} kcal
+          </p>
+        </div>
+        <button @click="closeModal">Close</button>
+      </div>
+    </div>
+
+
+  <!-- modal form for recipes -->
+  <div class="modal-view" v-if="showForm == true">
+    <div class="modal-content">
+      <span class="close-modal" @click="closeForm">&times;</span>
+      <h2 class="title is-4">Add new recipe!</h2>
+
+      <form @submit.prevent="submitRecipe">
+        <!-- Recipe name -->
+        <input type="text" class="input" placeholder="Recipe Name" v-model="newRecipe.name" required/>
+
+
+        <!-- Recipe type (should i make this a dropdown with the option to add new types like ingredients)-->
+        <!-- <input type="text" class="input" placeholder="Recipe Type" v-model="newRecipe.type" required/> -->
+        <label class="label">Recipe Types</label>
+        <multiselect
+          v-model="newRecipe.type"
+          :options="recipeTypes"
+          :multiple="true"
+          :taggable="true"
+          tag-placeholder="Add new type"
+          placeholder="Select or add recipe types"
+          label="name"
+          track-by="name"
+          @tag="addRecipeType"
+        />
+
+
+        <!-- Description (should i add a limit to how long the description can be?)-->
+        <textarea class="textarea" placeholder="Description" v-model="newRecipe.description" required></textarea>
+        
+        <!-- Optional image upload -->
+        <label class="label">Recipe Image</label>
+        <input type="text" class="input" placeholder="Image URL" v-model="newRecipe.image_url" />
+        <div class="file">
+          <label class="file-selector">
+            <input class="file-upload" type="file" @change="handleFileUpload" />
+            <span class="file-label">
+              <span class="file-icon"><i class="fas fa-upload"></i></span>
+              <span class="file-text">Upload Image</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Ingredients -->
+        <h3 class="title is-5">Ingredients</h3>
+        <multiselect
+          v-model="recipeIngredients"
+          :options="ingredientsList"
+          :multiple="true"
+          :taggable="true"
+          tag-placeholder="Add new ingredient"
+          placeholder="Select or add ingredients"
+          label="name"
+          track-by="name"
+          @tag="addIngredient"
+        />
+        <div v-for="ingredient in recipeIngredients" :key="ingredient.id" class="ingredient-row">
+          <span>{{ ingredient.name }}</span>
+          <input class="input" type="number" v-model="ingredient.quantity" placeholder="Qty"/>
+          <select class="input" v-model="ingredient.unit">
+            <option disabled value="">Unit</option>
+            <option v-for="unit in units" :key="unit" :value="unit">{{ unit }}</option>
+          </select>
+        </div>
+
+
+
+          <h3 class="title is-5">Instructions</h3>
+
+            <div v-for="(step, index) in newRecipe.instructions" :key="index" class="box">
+              <label class="label">Step {{ index + 1 }}</label>
+              <textarea class="step-area" v-model="step.description" placeholder="Insert step here..." required></textarea>
+              <button type="button" class="button is-danger is-small" @click="removeStep(index)" v-if="newRecipe.instructions.length > 1" title="Remove step">✕</button>
+            </div>
+            <button type="button" class="button is-small is-link mt-2" @click="addStep">+ Add Step</button>
+          <button type="submit">Publish Recipe</button>
+      </form>
+      <button @click="closeModal">Close</button>
+    </div>  
   </div>
 
-  <h2>Submit a Recipe</h2>
-  <form id="recipe-form">
-    <label>Name: <input type="text" id="name"></label><br>
-    <label>Type: <input type="text" id="type"></label><br>
-    <label>Description: <input type="text" id="description"></label><br>
-    <label>Servings: <input type="number" id="servings" min="0"></label><br>
-    <label>Instruction Steps: <input type="text" id="instruction_steps"></label><br>
-    <label>Ingredients: <input type="text" id="ingredients"></label><br>
-    <button type="submit">Submit Recipe</button>
-  </form>
+  <!-- Modal for My Recipes -->
+  <div class="modal" :class="{ 'is-active': showMyRecipesModal }">
+    <div class="modal-background" @click="showMyRecipesModal = false"></div>
+    <div class="modal-card my-recipes-modal">
+      <header class="modal-card-head">
+        <p class="modal-card-title">My Recipes</p>
+        <button class="delete" aria-label="close" @click="showMyRecipesModal = false"></button>
+      </header>
+      <section class="modal-card-body">
+        <div v-if="currentUserEmail">
+          <div
+            v-for="recipe in recipes.filter(r => r.user_email === currentUserEmail)"
+            :key="recipe.id"
+            class="box"
+          >
+            <h3 class="title is-5">{{ recipe.title }}</h3>
+            <p>{{ recipe.description }}</p>
+            <button class="button is-small is-info" @click="editRecipe(recipe)">Edit</button>
+            <button class="button is-small is-danger" @click="deleteRecipe(recipe.id)">Delete</button>
+          </div>
+        </div>
+      <div v-else>
+        <p>Please log in to see your recipes.</p>
+      </div>
+      </section>
+    </div>
+  </div>
+
+
+  </div>
+
+  <!-- Layered Floating buttons for My Recipes and Add Recipe -->
+  <div class="floating-button-group">
+    <!-- My Recipes Button -->
+    <div class="floating-button-label">My Recipes</div>
+    <button class="button is-info floating-button" @click="showMyRecipesModal = true">
+      <i class="fas fa-list"></i>
+    </button>
+
+    <!-- Add New Recipe Button -->
+    <div class="floating-button-label">Add Recipe</div>
+    <button class="button is-primary floating-button" @click="showRecipeModal = true">
+      <span class="icon"><i class="fas fa-plus"></i></span>
+    </button>
+  </div>
+
 </div>
 
-<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-<script src="../static/js/index.js"></script>
+
+
+
+<!-- html outline -->
+<!-- search bar -->
+<!-- link to browse all recipes (optional) -->
+<!-- search results -->
+<!-- modal popup for recipes on click -->
+<!-- modal form for new recipe on clicking plus button -->
 
