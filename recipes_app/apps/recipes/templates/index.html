@@ -280,6 +280,36 @@
       <button @click="closeModal">Close</button>
     </div>  
   </div>
+
+  <!-- Modal for My Recipes -->
+  <div class="modal" :class="{ 'is-active': showMyRecipesModal }">
+    <div class="modal-background" @click="showMyRecipesModal = false"></div>
+    <div class="modal-card my-recipes-modal">
+      <header class="modal-card-head">
+        <p class="modal-card-title">My Recipes</p>
+        <button class="delete" aria-label="close" @click="showMyRecipesModal = false"></button>
+      </header>
+      <section class="modal-card-body">
+        <div v-if="currentUserEmail">
+          <div
+            v-for="recipe in recipes.filter(r => r.user_email === currentUserEmail)"
+            :key="recipe.id"
+            class="box"
+          >
+            <h3 class="title is-5">{{ recipe.title }}</h3>
+            <p>{{ recipe.description }}</p>
+            <button class="button is-small is-info" @click="editRecipe(recipe)">Edit</button>
+            <button class="button is-small is-danger" @click="deleteRecipe(recipe.id)">Delete</button>
+          </div>
+        </div>
+      <div v-else>
+        <p>Please log in to see your recipes.</p>
+      </div>
+      </section>
+    </div>
+  </div>
+
+
   </div>
 
   <!-- Layered Floating buttons for My Recipes and Add Recipe -->

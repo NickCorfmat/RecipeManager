@@ -606,6 +606,22 @@ ul.tags-list li[data-selected=true] {
   border-radius: 5px;
 }
 
+/*************************************************
+  recipe form styles
+*************************************************/
+
+
+
+
+/****************************************** 
+  My Recipes modal styles
+******************************************/
+.my-recipes-modal {
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
 
 /**********************************************************
   Layered floating buttons for new recipe and my recipes
@@ -621,4 +637,33 @@ ul.tags-list li[data-selected=true] {
   z-index: 999;
 }
 
-/** Need to add more style here for the floating buttons **/
+.floating-button {
+  border-radius: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+
+.floating-button-label {
+  margin-right: 0.5rem;
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.2s ease;
+}
+
+/* Show label on hover */
+.floating-button:hover + .floating-button-label,
+.floating-button:focus + .floating-button-label {
+  opacity: 1;
+  transform: translateY(0);
+}
+
