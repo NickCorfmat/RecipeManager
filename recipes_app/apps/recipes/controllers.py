@@ -23,7 +23,10 @@ from .common import (
 @action.uses("index.html", auth)
 def index():
     user = auth.get_user()
-    return dict(user=user)
+    return dict(
+        user=user, 
+        download_url=URL('download')
+    )
 
 # To create a recipe
 @action("api/recipes", method="POST")

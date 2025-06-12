@@ -1,4 +1,7 @@
 [[extend 'layout.html']]
+<script>
+  const download_url = '[[=download_url]]';
+</script>
 
 <div id="app">
   <div class="section">
@@ -28,10 +31,12 @@
       @click="openRecipe(recipe)"> <!-- TODO: implement opening recipe logic -->
         <div class="columns">
           <div class="column is-one-quarter">
+            <h1> hello </h1>
             <img
-              :src="[[=URL('download', recipe.image)]]"
-              alt="recipe image"
-              class="recipe-image"
+            v-if="recipe.image"
+            :src="`${download_url}/${recipe.image}`" 
+            alt="recipe image"
+            class="recipe-image"
             />
           </div>
           <div class="column">
