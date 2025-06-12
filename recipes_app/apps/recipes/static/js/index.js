@@ -34,6 +34,7 @@ app.config = {
       recipe_types: [],
       selected_recipe_types: [],
       editing: { current: null },
+      quantity: "",
       search_query: "",
       error_message: "",
     };
@@ -155,7 +156,10 @@ app.config = {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ingredient: this.ingredient }),
+        body: JSON.stringify({
+          ingredient: this.ingredient,
+          quantity: this.quantity,
+        }),
       };
 
       fetch(`recipes/api/${recipe.id}/ingredient`, options)
@@ -163,6 +167,7 @@ app.config = {
         .then((data) => {
           if (data.status == "ok") {
             this.ingredient = clone(app.empty_new_ingredient);
+            this.quantity = "";
           } else {
             this.error_message = data.errors;
           }

@@ -130,40 +130,29 @@ def update_recipe_ingredient(recipe_id):
     if user_id != recipe.author:
         return dict(errors="Cannot edit other users' recipes")
 
-    # retrieve ingredient from json
-    data = request.json.get("ingredient")
-    if not data:
+    # retrieve ingredient data from json
+    ingredient_data = request.json.get("ingredient")
+    if not ingredient_data:
         return dict(errors="Error retrieving ingredient")
 
-    # retrieve ingredient from database
-    ingredient_id = data.get("id")
-    ingredient = db.ingredient(ingredient_id)
-
-    # create new ingredient entry if not already in database
+    ingredient = db.ingredient(name=ingredient_data.get("name"))
     if not ingredient:
-        ingredient_result = db.ingredient.validate_and_insert(
-            name=data["name"],
-            unit=data["unit"],
-            calories_per_unit=data["calories_per_unit"],
-            description=data["description"],
-        )
+        return dict(errors="Ingredient not found")
 
-        # Checks for validate and insert errors when pushing
-        ingredient_id = ingredient_result.get("id")
-        if not ingredient_id:
-            return dict(errors="Error creating new ingredient")
+    # retrieve quantity per serving data from json
+    quantity_data = request.json.get("quantity")
+    if not quantity_data:
+        return dict(errors="Error retrieving quantity per serving")
 
-        ingredient = db.ingredient[ingredient_id]
-    
     # clear link between ingredient and its respective recipe
     db((db.recipe_ingredient.recipe_id==recipe_id) &
-        (db.recipe_ingredient.ingredient_id==ingredient_id)).delete()
+        (db.recipe_ingredient.ingredient_id==ingredient.id)).delete()
 
     # create new recipe-ingredient link
     db.recipe_ingredient.validate_and_insert(
         recipe_id=recipe_id,
-        ingredient_id=ingredient_id,
-        quantity_per_serving=data["quantity"]
+        ingredient_id=ingredient.id,
+        quantity_per_serving=quantity_data
     )
 
     return dict(status="ok")
