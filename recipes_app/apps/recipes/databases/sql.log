@@ -425,3 +425,66 @@ success!
 success!
 success!
 success!
+<<<<<<< HEAD
+success!
+timestamp: 2025-06-12T12:47:01.774579
+ALTER TABLE "recipe" ADD "calories" DOUBLE;
+success!
+timestamp: 2025-06-12T12:47:42.314286
+CREATE TABLE "auth_user"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "username" CHAR(512) UNIQUE,
+    "email" CHAR(512) UNIQUE,
+    "password" CHAR(512),
+    "first_name" CHAR(512),
+    "last_name" CHAR(512),
+    "sso_id" CHAR(512),
+    "action_token" CHAR(512),
+    "last_password_change" TIMESTAMP,
+    "past_passwords_hash" TEXT
+);
+success!
+timestamp: 2025-06-12T12:47:42.339208
+CREATE TABLE "auth_user_tag_groups"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "tagpath" CHAR(512),
+    "record_id" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
+);
+success!
+timestamp: 2025-06-12T12:47:42.379971
+CREATE TABLE "ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT UNIQUE,
+    "unit" TEXT,
+    "calories_per_unit" DOUBLE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-12T12:47:42.420483
+CREATE TABLE "recipe"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT,
+    "type" TEXT,
+    "description" TEXT,
+    "image" CHAR(512),
+    "servings" INTEGER,
+    "instruction_steps" TEXT,
+    "calories" DOUBLE,
+    "author" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "created_on" TIMESTAMP,
+    "created_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "modified_on" TIMESTAMP,
+    "modified_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "is_active" CHAR(1)
+);
+success!
+timestamp: 2025-06-12T12:47:42.435815
+CREATE TABLE "recipe_ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "recipe_id" INTEGER REFERENCES "recipe" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "ingredient_id" INTEGER REFERENCES "ingredient" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "quantity_per_serving" CHAR(512)
+);
+success!
+=======
+>>>>>>> 58e5e986802e782a0c3d99676ff9534502869747
