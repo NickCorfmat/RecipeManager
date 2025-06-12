@@ -1,5 +1,8 @@
 [[extend 'layout.html']]
 
+<!-- need to add this to v-->
+
+
 <div id="app">
   <div class="section">
     <div class="container">
@@ -38,8 +41,8 @@
             <p class="has-text-grey-light">{{ recipe.calories }} kcal</p>
           </div>
         </div>
+      </div>
     </div>
-  </div>
 
   <!-- modal popup for full recipe info -->
   <div class="modal-view" v-if="selectedRecipe">
@@ -65,72 +68,120 @@
     </div>
   </div>
 
-  <!-- modal for form for recipes -->
-<div class="modal-view" v-if="showForm">
-  <div class="modal-content">
-    <span class="close-modal" @click="closeForm">&times;</span>
-    <h2 class="title is-4">Add new recipe!</h2>
+  <!-- modal form for recipes -->
+  <div class="modal-view" v-if="showForm == true">
+    <div class="modal-content">
+      <span class="close-modal" @click="closeForm">&times;</span>
+      <h2 class="title is-4">Add new recipe!</h2>
 
-    <form @submit.prevent="submitRecipe">
-      <input 
-        type="text" 
-        class="input" 
-        placeholder="Recipe Name" 
-        v-model="newRecipe.name" 
-        required
-      />
-      <input 
-        type="text" 
-        class="input" 
-        placeholder="Recipe Type" 
-        v-model="newRecipe.type" 
-        required
-      />
-      <textarea 
-        class="textarea" 
-        placeholder="Description" 
-        v-model="newRecipe.description" 
-        required
-      ></textarea>
-      <input 
-        type="text" 
-        class="input" 
-        placeholder="Image URL" 
-        v-model="newRecipe.image_url" 
-      />
-      <h3 class="title is-5">Ingredients</h3>
-      <div v-for="(ingredients, i) in newRecipe.ingredients" :key="i" class="ingredient-row">
-        <input
-          type="text" 
-          class="input" 
-          placeholder="Ingredient Name" 
-          v-model="ingredients.name" 
-          required
-        />
-        <input
-          label="Quantity"
-          type="number"
-          class="input"
-          placeholder="Quantity"
-          v-model="ingredients.quantity"
-          min="0"
-          step="any"
-        />
-      </div>
+      <form @submit.prevent="submitRecipe">
+        <!-- Recipe name -->
+        <input type="text" class="input" placeholder="Recipe Name" v-model="newRecipe.name" required/>
 
-        <h3 class="title is-5">Directions</h3>
-        <div v-for="(step, i) in newRecipe.instructions" :key="i">
-          <textarea v-model="step.description" requires></textarea>
+
+        <!-- Recipe type (should i make this a dropdown with the option to add new types like ingredients)-->
+        <!-- <input type="text" class="input" placeholder="Recipe Type" v-model="newRecipe.type" required/> -->
+        <label class="label">Recipe Types</label>
+        <multiselect
+          v-model="newRecipe.type"
+          :options="recipeTypes"
+          :multiple="true"
+          :taggable="true"
+          tag-placeholder="Add new type"
+          placeholder="Select or add recipe types"
+          label="name"
+          track-by="name"
+          @tag="addRecipeType"
+        />
+
+
+        <!-- Description (should i add a limit to how long the description can be?)-->
+        <textarea class="textarea" placeholder="Description" v-model="newRecipe.description" required></textarea>
+        
+        <!-- Optional image upload -->
+        <label class="label">Recipe Image</label>
+        <input type="text" class="input" placeholder="Image URL" v-model="newRecipe.image_url" />
+        <div class="file">
+          <label class="file-selector">
+            <input class="file-upload" type="file" @change="handleFileUpload" />
+            <span class="file-label">
+              <span class="file-icon"><i class="fas fa-upload"></i></span>
+              <span class="file-text">Upload Image</span>
+            </span>
+          </label>
         </div>
-        <button type="button" @click="addStep">Add Step</button>
-        <br />
 
-        <button type="submit">Publish Recipe</button>
-    </form>
-  </div>  
-</div>
+        <!-- Ingredients -->
+        <h3 class="title is-5">Ingredients</h3>
+        <multiselect
+          v-model="recipeIngredients"
+          :options="ingredientsList"
+          :multiple="true"
+          :taggable="true"
+          tag-placeholder="Add new ingredient"
+          placeholder="Select or add ingredients"
+          label="name"
+          track-by="name"
+          @tag="addIngredient"
+        />
+        <div v-for="ingredient in recipeIngredients" :key="ingredient.id" class="ingredient-row">
+          <span>{{ ingredient.name }}</span>
+          <input class="input" type="number" v-model="ingredient.quantity" placeholder="Qty"/>
+          <select class="input" v-model="ingredient.unit">
+            <option disabled value="">Unit</option>
+            <option v-for="unit in units" :key="unit" :value="unit">{{ unit }}</option>
+          </select>
+        </div>
 
-  <button class="add-recipe-button" @click="showForm = true">+</button>
+        <!-- <div v-for="(ingredients, i) in newRecipe.ingredients" :key="i" class="ingredient-row">
+          <input
+            type="text" 
+            class="input" 
+            placeholder="Ingredient Name" 
+            v-model="ingredients.name" 
+            required
+          />
+          <input
+            label="Quantity"
+            type="number"
+            class="input"
+            placeholder="Quantity"
+            v-model="ingredients.quantity"
+            min="0"
+            step="any"
+          />
+
+          <select v-model="ingredients.unit" class="input">
+            <option disabled value="">Select Unit</option>
+            <option v-for="unit in units" :key="unit" :value="unit">{{ unit }}</option>
+          </select> -->
+          <!-- <div class="ui fluid selection dropdown">
+            <input type="hidden" v-model="ingredients.unit">
+            <i class="dropdown icon"></i>
+            <div class="default text">Select Unit</div>
+            <div class="menu">
+              <div class="item" v-for="unit in units" :key="unit">{{ unit }}</div>
+            </div>
+          </div> -->
+
+
+          <h3 class="title is-5">Instructions</h3>
+
+            <div v-for="(step, index) in newRecipe.instructions" :key="index" class="box">
+              <label class="label">Step {{ index + 1 }}</label>
+              <textarea class="step-area" v-model="step.description" placeholder="Insert step here..." required></textarea>
+              <button type="button" class="button is-danger is-small" @click="removeStep(index)" v-if="newRecipe.instructions.length > 1" title="Remove step">✕</button>
+            </div>
+            <button type="button" class="button is-small is-link mt-2" @click="addStep">+ Add Step</button>
+          <!-- need to add error too eventually-->
+          <!-- <div class="py4web-validation-error" v-if="newRecipe.instructions.length === 0">
+            Please add at least one instruction step.
+          </div> -->
+          <button type="submit">Publish Recipe</button>
+      </form>
+    </div>  
+  </div>
+  </div>
 </div>
 
 
