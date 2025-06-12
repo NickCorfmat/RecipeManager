@@ -210,7 +210,7 @@ def delete_recipe(recipe_id):
 @action.uses(db)
 def get_recipe_types():
     # retrieve all recipe types (no duplicates)
-    rows = db(db.recipe).select(db.recipe.type.distinct())
+    rows = db(db.recipe).select(db.recipe.type, distinct=True)
     recipe_types = [row.type for row in rows]
 
     return dict(status="ok", recipe_types=recipe_types)

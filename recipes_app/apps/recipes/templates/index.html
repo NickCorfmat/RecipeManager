@@ -31,10 +31,9 @@
       @click="openRecipe(recipe)"> <!-- TODO: implement opening recipe logic -->
         <div class="columns">
           <div class="column is-one-quarter">
-            <h1> hello </h1>
             <img
             v-if="recipe.image"
-            :src="`${download_url}/${recipe.image}`" 
+            :src="recipe.image"
             alt="recipe image"
             class="recipe-image"
             />

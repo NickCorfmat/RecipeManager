@@ -68,7 +68,7 @@ app.config = {
         body: JSON.stringify(this.recipe),
       };
 
-      fetch("recipes/api/recipes", options)
+      fetch("/recipes/api/recipes", options)
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -98,7 +98,7 @@ app.config = {
         }),
       };
 
-      fetch(`recipes/api/recipes/${recipe.id}`, options)
+      fetch(`/recipes/api/recipes/${recipe.id}`, options)
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok" && !data.errors) {
@@ -114,7 +114,7 @@ app.config = {
       // cancel search
     },
     delete_recipe: function (recipe) {
-      fetch(`recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
+      fetch(`/recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok" && !data.errors) {
@@ -139,7 +139,7 @@ app.config = {
         body: JSON.stringify(this.ingredient),
       };
 
-      fetch("recipes/api/ingredient", options)
+      fetch("/recipes/api/ingredient", options)
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -162,7 +162,7 @@ app.config = {
         }),
       };
 
-      fetch(`recipes/api/${recipe.id}/ingredient`, options)
+      fetch(`/recipes/api/${recipe.id}/ingredient`, options)
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -180,7 +180,7 @@ app.config = {
       this.load_ingredients();
     },
     load_recipes: function () {
-      fetch("recipes/api/recipes")
+      fetch("/recipes/api/recipes")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -189,7 +189,7 @@ app.config = {
         });
     },
     load_recipe_types: function () {
-      fetch("recipes/api/recipe_type")
+      fetch("/recipes/api/recipe_type")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
@@ -198,7 +198,7 @@ app.config = {
         });
     },
     load_ingredients: function () {
-      fetch("recipes/api/ingredient_list")
+      fetch("/recipes/api/ingredient_list")
         .then((res) => res.json())
         .then((data) => {
           if (data.status == "ok") {
