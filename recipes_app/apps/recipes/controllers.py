@@ -35,8 +35,6 @@ def create_recipe():
     user = auth.get_user()
     if not user:
         return dict(errors="Not logged in")
-    print("User ID is", user["id"])
-    print("About to insert recipe with author ID:", user["id"])
 
     # Checks each field for any requirement errors
     data = request.json
@@ -51,7 +49,6 @@ def create_recipe():
         description=data["description"],
         servings=data["servings"],
         instruction_steps=data["instruction_steps"],
-        author=user["id"]
     )
 
     # Checks for validate and insert errors when pushing
