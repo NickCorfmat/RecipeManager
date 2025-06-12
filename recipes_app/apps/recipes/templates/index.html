@@ -1,13 +1,11 @@
 [[extend 'layout.html']]
 
-<!-- need to add this to v-->
 
 
 <div id="app">
   <div class="section">
-    <div class="container">
+    <!-- <div class="container">
       <p class="title is-4">Search for recipes</p>
-      <!-- search bar -->
       <input 
       type="text" 
       class="intput"
@@ -15,9 +13,96 @@
       v-model="search_query" 
       @input="searchRecipes"
       />
+    </div> -->
       <!-- button to browse all recipes optional if we have time -->
       <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
-    </div>
+    <section class="search-section">
+      <div class="container">
+        <div class="search-container">
+          <!-- selected tags -->
+          <div class="search-tags">
+            <span class="tag" v-for="(tag, index) in selectedTags" :key="index"> 
+              {{ tag }}
+              <button class="delete is-small" @click="removeTag(index)"></button>
+
+            </span>
+          </div>
+
+          <!-- search input -->
+          <div class="search-input-wrapper">
+            <input type="text" id="search-input" class="search-input" placeholder="Search recipes..." v-model="search_query" @input="onSearchInput" autocomplete="off">
+            <div id="suggestions-panel" class="suggestions-panel" v-if="filteredSuggestions.length > 0">
+              <div v-for="(suggestion, index) in filteredSuggestions" :key="index" class="suggestion-item" @click="addTag(suggestion)">
+                {{ suggestion }}
+              </div>
+            </div>
+          </div>
+
+          <p class="search-description">
+            Search by ingredients & type or ingredients or type
+          </p>
+        </div>
+      <!-- filter panels -->
+      <div class="filter-panels">
+        <!-- Ingredients filter panel -->
+        <div class="filter-column">
+          <h3 class="filter-title">Ingredients...</h3>
+          <div class="filter-content">
+            <div class="filter-grid">
+              <span class="tag" v-for="(ingredient, index) in selectedIngredients" :key="index">
+                {{ ingredient }}
+                <button class="delete is-small" @click="removeIngredient(index)"></button>
+              </span>
+            </div>
+
+            <div class="more-dropdown-wrapper">
+              <select v-model="ingredientSelection" class="filter-dropdown" @change="addIngredient">
+                <option disabled value="">More ingredients...</option>
+                <option v-for="ing in ingredientOptions" :key="ing" :value="ing">
+                  {{ ing }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <!-- Type filter panel -->
+        <div class="filter-column">
+          <h3 class="filter-title">Type...</h3>
+          <div class="filter-content">
+            <div class="filter-grid">
+              <span class="tag" v-for="(type, index) in selectedTypes" :key="index">
+                {{ type }}
+                <button class="delete is-small" @click="removeType(index)"></button>
+              </span>
+            </div>
+            
+            <div class="more-dropdown-wrapper">
+              <select v-model="typeSelection" class="filter-dropdown" @change="addType">
+                <option disabled value="">More types...</option>
+                <option v-for="type in typeOptions" :key="type" :value="type">
+                  {{ type }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- browse all(?) + clear filters buttons -->
+      <div class="browse-section">
+        <button class="browse-button" @click="browseAllRecipes">
+          Browse All Recipes
+        </button>
+      </div>
+      <div class="clear-selection" v-if="hasFilters">
+        <button class="clear-all-button" @click="clearAllFilters">
+          Clear All Filters
+        </button>
+      </div>
+     </div>
+
+
+    </section>
 
     <!-- search results -->
     <div class="search-results">
@@ -44,29 +129,76 @@
       </div>
     </div>
 
-  <!-- modal popup for full recipe info -->
-  <div class="modal-view" v-if="selectedRecipe">
-    <div class="modal-content">
-      <span class="close-modal" @click="closeRecipe">&times;</span>
-      <h2 class="title is-4">{{ selectedRecipe.name }}</h2>
-      <img :src="selectedRecipe.image_url" alt="Recipe Image" class="recipe-image-large" />
-      <p class="subtitle is-6">{{ selectedRecipe.type }}</p>
-      <p>{{ selectedRecipe.description }}</p>
-      <p class="has-text-grey-light">Calories: {{ selectedRecipe.calories }} kcal</p>
-      <h3 class="title is-5">Ingredients</h3>
-      <ul>
-        <li v-for="ingredient in selectedRecipe.ingredients" :key="ingredient.id">
-          {{ ingredient.name }} ({{ ingredient.quantity }})
-        </li>
-      </ul>
-      <h3 class="title is-5">Instructions</h3>
-      <ol>
-        <li v-for="step in selectedRecipe.instructions" :key="step.id">
-          {{ step.description }}
-        </li>
-      </ol>
+    <!-- Modal popup for full recipe info -->
+     <div class="modal-view" v-if="selectedRecipe">
+        <div class="modal-content">
+        <span class="close-modal" @click="closeRecipe">&times;</span>
+
+        <!-- Title & image -->
+        <h2 class="title is-4">{{ selectedRecipe.name }}</h2>
+        <img 
+          :src="selectedRecipe.image_url || '/static/default_recipe.jpg'" 
+            alt="Recipe Image" 
+            class="recipe-image-large" 
+        />
+
+        <!-- Tags for recipe type(s) -->
+        <div class="tags mb-3">
+          <span 
+            class="tag is-info is-light" 
+            v-for="(type, index) in selectedRecipe.type" 
+            :key="index"
+          >
+            {{ type.name || type }}
+          </span>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-4">
+          <h3 class="title is-5">Description</h3>
+          <p>{{ selectedRecipe.description }}</p>
+        </div>
+
+        <!-- Ingredients -->
+        <div class="mb-4">
+          <h3 class="title is-5">Ingredients</h3>
+          <ul class="ingredient-list ml-4">
+            <li 
+              v-for="(ingredient, index) in selectedRecipe.ingredients" 
+              :key="index"
+              >
+                • {{ ingredient.name }} 
+                <span v-if="ingredient.quantity">
+                  ({{ ingredient.quantity }}{{ ingredient.unit ? ' ' + ingredient.unit : '' }})
+                </span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Instructions -->
+        <div class="mb-4">
+          <h3 class="title is-5">Instructions</h3>
+          <ol class="ml-4">
+            <li 
+              v-for="(step, index) in selectedRecipe.instructions" 
+              :key="index"
+            >
+              {{ step.description }}
+            </li>
+          </ol>
+        </div>
+
+        <!-- Nutrition -->
+        <div class="mb-4" v-if="selectedRecipe.calories">
+          <h3 class="title is-5">Nutrition</h3>
+          <p class="has-text-grey-light">
+            Calories: {{ selectedRecipe.calories }} kcal
+          </p>
+        </div>
+        <button @click="closeModal">Close</button>
+      </div>
     </div>
-  </div>
+
 
   <!-- modal form for recipes -->
   <div class="modal-view" v-if="showForm == true">
@@ -133,36 +265,6 @@
           </select>
         </div>
 
-        <!-- <div v-for="(ingredients, i) in newRecipe.ingredients" :key="i" class="ingredient-row">
-          <input
-            type="text" 
-            class="input" 
-            placeholder="Ingredient Name" 
-            v-model="ingredients.name" 
-            required
-          />
-          <input
-            label="Quantity"
-            type="number"
-            class="input"
-            placeholder="Quantity"
-            v-model="ingredients.quantity"
-            min="0"
-            step="any"
-          />
-
-          <select v-model="ingredients.unit" class="input">
-            <option disabled value="">Select Unit</option>
-            <option v-for="unit in units" :key="unit" :value="unit">{{ unit }}</option>
-          </select> -->
-          <!-- <div class="ui fluid selection dropdown">
-            <input type="hidden" v-model="ingredients.unit">
-            <i class="dropdown icon"></i>
-            <div class="default text">Select Unit</div>
-            <div class="menu">
-              <div class="item" v-for="unit in units" :key="unit">{{ unit }}</div>
-            </div>
-          </div> -->
 
 
           <h3 class="title is-5">Instructions</h3>
@@ -173,15 +275,28 @@
               <button type="button" class="button is-danger is-small" @click="removeStep(index)" v-if="newRecipe.instructions.length > 1" title="Remove step">✕</button>
             </div>
             <button type="button" class="button is-small is-link mt-2" @click="addStep">+ Add Step</button>
-          <!-- need to add error too eventually-->
-          <!-- <div class="py4web-validation-error" v-if="newRecipe.instructions.length === 0">
-            Please add at least one instruction step.
-          </div> -->
           <button type="submit">Publish Recipe</button>
       </form>
+      <button @click="closeModal">Close</button>
     </div>  
   </div>
   </div>
+
+  <!-- Layered Floating buttons for My Recipes and Add Recipe -->
+  <div class="floating-button-group">
+    <!-- My Recipes Button -->
+    <div class="floating-button-label">My Recipes</div>
+    <button class="button is-info floating-button" @click="showMyRecipesModal = true">
+      <i class="fas fa-list"></i>
+    </button>
+
+    <!-- Add New Recipe Button -->
+    <div class="floating-button-label">Add Recipe</div>
+    <button class="button is-primary floating-button" @click="showRecipeModal = true">
+      <span class="icon"><i class="fas fa-plus"></i></span>
+    </button>
+  </div>
+
 </div>
 
 
@@ -189,13 +304,9 @@
 
 <!-- html outline -->
 <!-- search bar -->
-<!-- link to browse all recipes -->
+<!-- link to browse all recipes (optional) -->
 <!-- search results -->
-<!-- modal popup for recipes -->
-<!-- -->
+<!-- modal popup for recipes on click -->
+<!-- modal form for new recipe on clicking plus button -->
 
-<!-- <div class="section">
-  <div class="vars">
-      [[=message]]
-  </div>
-</div> -->
+
