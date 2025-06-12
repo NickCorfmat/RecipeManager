@@ -1,4 +1,5 @@
 [[extend 'layout.html']]
+
 <script>
   const download_url = '[[=download_url]]';
 </script>
@@ -10,13 +11,24 @@
       <input 
       type="text" 
       class="intput"
-      placeholder="Search recipes by name, type, or ingredient..." 
-      v-model="search_query" 
-      @input="searchRecipes"
+      placeholder="Search recipes by name or type..." 
+      v-model="recipe_search_query" 
       />
-    </div>
+      </div>
+
       <!-- button to browse all recipes optional if we have time -->
       <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
+      <button type="button" class="button is-link" @click="search_recipes">Search Recipe</button>
+
+      <!-- search ingredient -->
+      <input 
+      type="text" 
+      class="input"
+      placeholder="Search ingredient..." 
+      v-model="ingredient_search_query" 
+      />
+
+      <button type="button" class="button is-link" @click="search_ingredients">Search Ingredient</button>
     </section>
 
     <!-- search results -->
