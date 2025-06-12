@@ -35,13 +35,14 @@ app.config = {
       selected_recipe_types: [],
       editing: { current: null },
       quantity: "",
-      search_query: "",
+      recipe_search_query: "",
+      ingredient_search_query: "",
       error_message: "",
     };
   },
   methods: {
     search_recipes: function () {
-      const query = this.search_query.toLowerCase().trim();
+      const query = this.recipe_search_query.toLowerCase().trim();
       if (!query) {
         this.selected_recipes = [];
         return;
@@ -118,13 +119,20 @@ app.config = {
           }
         });
     },
-    search_ingredient: function () {
-      this.cancel();
-      const searchString = this.ingredient.name.trim().toLowerCase();
+    search_ingredients: function () {
+      const query = this.ingredient_search_query.toLowerCase().trim();
+      if (!query) {
+        this.selected_recipes = [];
+        return;
+      }
 
-      this.selected_ingredients = this.ingredients.filter((ingredient) => {
-        return ingredient.name.toLowerCase().includes(searchString);
-      });
+      fetch(`/recipes/api/ingredient?query=${encodeURIComponent(query)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "ok") {
+            this.selected_ingredients = data.ingredients;
+          }
+        });
     },
     create_ingredient: function () {
       const options = {

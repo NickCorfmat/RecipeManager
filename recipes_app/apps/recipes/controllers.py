@@ -243,17 +243,13 @@ def create_ingredient():
 @action("api/ingredient", method="GET")
 @action.uses(db)
 def get_ingredient():
-    # Get ingredient name from query
-    name = request.query.get("name")
-    if not name:
-        return dict(errors="Query 'name' missing")
+    strSearch = request.query.get("query", "")
 
-    # retrieve ingredient from db
-    ingredient = db(db.ingredient.name==name).select().first()
-    if not ingredient:
-        return dict(errors="Ingredient not found")
+    # filter ingredients by name
+    query = db.ingredient.name.contains(strSearch)
+    ingredients = [row.as_dict() for row in db(query).select()]
 
-    return dict(status="ok", ingredient=ingredient.as_dict())
+    return dict(status="ok", ingredients=ingredients)
 
 # Block API calls to update ingredient
 @action("api/ingredient/<ingredient_id:int>", method="PUT")
