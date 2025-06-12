@@ -5,7 +5,7 @@
 
 <div id="app">
   <div class="section">
-    <!-- <div class="container">
+    <div class="container">
       <p class="title is-4">Search for recipes</p>
       <input 
       type="text" 
@@ -14,95 +14,9 @@
       v-model="search_query" 
       @input="searchRecipes"
       />
-    </div> -->
+    </div>
       <!-- button to browse all recipes optional if we have time -->
       <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
-    <section class="search-section">
-      <div class="container">
-        <div class="search-container">
-          <!-- selected tags -->
-          <div class="search-tags">
-            <span class="tag" v-for="(tag, index) in selectedTags" :key="index"> 
-              {{ tag }}
-              <button class="delete is-small" @click="removeTag(index)"></button>
-
-            </span>
-          </div>
-
-          <!-- search input -->
-          <div class="search-input-wrapper">
-            <input type="text" id="search-input" class="search-input" placeholder="Search recipes..." v-model="search_query" @input="onSearchInput" autocomplete="off">
-            <div id="suggestions-panel" class="suggestions-panel" v-if="filteredSuggestions.length > 0">
-              <div v-for="(suggestion, index) in filteredSuggestions" :key="index" class="suggestion-item" @click="addTag(suggestion)">
-                {{ suggestion }}
-              </div>
-            </div>
-          </div>
-
-          <p class="search-description">
-            Search by ingredients & type or ingredients or type
-          </p>
-        </div>
-      <!-- filter panels -->
-      <div class="filter-panels">
-        <!-- Ingredients filter panel -->
-        <div class="filter-column">
-          <h3 class="filter-title">Ingredients...</h3>
-          <div class="filter-content">
-            <div class="filter-grid">
-              <span class="tag" v-for="(ingredient, index) in selectedIngredients" :key="index">
-                {{ ingredient }}
-                <button class="delete is-small" @click="removeIngredient(index)"></button>
-              </span>
-            </div>
-
-            <div class="more-dropdown-wrapper">
-              <select v-model="ingredientSelection" class="filter-dropdown" @change="addIngredient">
-                <option disabled value="">More ingredients...</option>
-                <option v-for="ing in ingredientOptions" :key="ing" :value="ing">
-                  {{ ing }}
-                </option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <!-- Type filter panel -->
-        <div class="filter-column">
-          <h3 class="filter-title">Type...</h3>
-          <div class="filter-content">
-            <div class="filter-grid">
-              <span class="tag" v-for="(type, index) in selectedTypes" :key="index">
-                {{ type }}
-                <button class="delete is-small" @click="removeType(index)"></button>
-              </span>
-            </div>
-            
-            <div class="more-dropdown-wrapper">
-              <select v-model="typeSelection" class="filter-dropdown" @change="addType">
-                <option disabled value="">More types...</option>
-                <option v-for="type in typeOptions" :key="type" :value="type">
-                  {{ type }}
-                </option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- browse all(?) + clear filters buttons -->
-      <div class="browse-section">
-        <button class="browse-button" @click="browseAllRecipes">
-          Browse All Recipes
-        </button>
-      </div>
-      <div class="clear-selection" v-if="hasFilters">
-        <button class="clear-all-button" @click="clearAllFilters">
-          Clear All Filters
-        </button>
-      </div>
-     </div>
-
-
     </section>
 
     <!-- search results -->
@@ -116,7 +30,7 @@
         <div class="columns">
           <div class="column is-one-quarter">
             <img
-              :src="recipe.image_url"
+              :src="recipe.image"
               alt="Recipe Image"
               class="recipe-image"
             />

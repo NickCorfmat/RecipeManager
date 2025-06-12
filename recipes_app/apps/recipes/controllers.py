@@ -329,8 +329,10 @@ def import_meals(n):
         image_url=meal.get("strMealThumb", "")
         tags=meal.get("strTags", "")
         location=meal.get("strArea","")
+        
         description=(location+","+tags) if tags else location
-
+        descriptionTemp = description.split(",")
+        description = ", ".join(descriptionTemp)
 
         if db(db.recipe.name == name).select().first():
             continue
@@ -364,6 +366,6 @@ def import_meals(n):
                 total_calories += ing_calories * quantity
                 if resp["errors"] != {}:
                     return dict(Error=f"Error on insert recipe_ingredient: {resp['errors']}")
-
+        db(db.recipe.id == recipe_id).update(calories=total_calories)
         db.commit()
     return dict(success=f"Success on {n} iterations")
