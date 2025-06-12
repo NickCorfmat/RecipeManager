@@ -287,7 +287,7 @@ def get_or_create_ingredient(name, calories, unit):
         return row.id
     resp = db.ingredient.validate_and_insert(name=name, calories_per_unit=calories, unit=unit)
     if resp["errors"] != {}:
-        print(f"Error on insert recipe_ingredient: {resp["errors"]}")
+        print(f"Error on insert recipe_ingredient: {resp['errors']}")
 
     return resp["id"]
 
