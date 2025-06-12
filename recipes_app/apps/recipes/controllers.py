@@ -270,6 +270,13 @@ def ingredient_list():
     rows = db(db.ingredient).select()
     return dict(status="ok", ingredients=[r.as_dict() for r in rows])
 
+# Used to get user id for displaying recipes
+@action("api/user_info") 
+@action.uses(auth.user)
+def user_info():
+    user = auth.get_user()
+    return dict(status="ok", id=user["id"], email=user["email"])
+
 ##################################################################
 ### Our Script For Filling our DB
 ##################################################################
