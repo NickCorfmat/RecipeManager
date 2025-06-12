@@ -40,7 +40,7 @@ def create_recipe():
 
     # Checks each field for any requirement errors
     data = request.json
-    required_fields = ["name", "type", "description", "servings", "instruction_steps", "ingredients"]
+    required_fields = ["name", "type", "description", "servings", "instruction_steps", "ingredients", "image"]
     missing = [field for field in required_fields if data.get(field) is None]
     if missing:
         return dict(errors=f"Missing fields: {', '.join(missing)}")
@@ -49,8 +49,10 @@ def create_recipe():
         name=data["name"],
         type=data["type"],
         description=data["description"],
+        image=data["image"],
         servings=data["servings"],
         instruction_steps=data["instruction_steps"],
+        ingredients=data["ingredients"],
         author=user["id"]
     )
 
@@ -66,6 +68,8 @@ def create_recipe():
             ingredient_id=ing["ingredient_id"],
             quantity_per_serving=ing["quantity"]
         )
+
+    calculate_calories(recipe_id)
     
     recipe = db.recipe[recipe_id]
     return dict(status="ok", recipe=recipe.as_dict())
@@ -100,17 +104,24 @@ def update_recipe(recipe_id):
     if not recipe:
         return dict(errors="Recipe not found")
 
-    # check for recipe ownership
     user_id = auth.current_user.get("id")
+    if not user_id:
+        return dict(errors="Not logged in")
+
+    # check for recipe ownership
     if user_id != recipe.author:
         return dict(errors="Cannot edit other users' recipes")
 
     # update only valid recipe fields
     data = request.json
-    fields = ["name", "type", "description", "servings", "instruction_steps"]
+    fields = ["name", "type", "description", "servings", "instruction_steps", "image"]
     valid_data = {key: data[key] for key in fields if key in data}
     
-    recipe.update_record(**valid_data)
+    ret = recipe.validate_and_update(**valid_data)
+
+    if ret["errors"] != {}:
+        return(dict(Error=f"Error on updating recipe: {ret['errors']}"))
+    calculate_calories(recipe)
 
     return dict(status="ok", id=recipe_id)
 
@@ -269,6 +280,27 @@ def delete_ingredient(ingredient_id):
 def ingredient_list():
     rows = db(db.ingredient).select()
     return dict(status="ok", ingredients=[r.as_dict() for r in rows])
+
+def calculate_calories(recipe_id):
+    if not recipe_id:
+        print("Error: recipe_id not found in calculate calories")
+        return
+
+    rows = db(db.recipe_ingredient.recipe_id == recipe_id).select()
+
+    total = 0
+    for row in rows:
+        qps = row.quantity_per_serving
+        ingredient = row.ingredient[ingredient_id]
+
+        if ingredient and ingredient.calories_per_unit:
+            total += (qps * ingredient.calories_per_unit)
+    
+    db(db.recipe.id == recipe_id).update(calories=total)
+    return
+
+
+    
 
 ##################################################################
 ### Our Script For Filling our DB
