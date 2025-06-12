@@ -1,6 +1,7 @@
 [[extend 'layout.html']]
-
-
+<script>
+  const download_url = '[[=download_url]]';
+</script>
 
 <div id="app">
   <div class="section">
@@ -128,7 +129,7 @@
         </div>
       </div>
     </div>
-
+      
     <!-- Modal popup for full recipe info -->
      <div class="modal-view" v-if="selectedRecipe">
         <div class="modal-content">
@@ -338,5 +339,4 @@
 <!-- search results -->
 <!-- modal popup for recipes on click -->
 <!-- modal form for new recipe on clicking plus button -->
-
 

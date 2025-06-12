@@ -19,3 +19,406 @@ CREATE TABLE "auth_user_tag_groups"(
     "record_id" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
 );
 success!
+timestamp: 2025-06-07T21:04:54.287199
+CREATE TABLE "ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT UNIQUE,
+    "unit" TEXT,
+    "calories_per_unit" DOUBLE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-07T21:04:54.321054
+CREATE TABLE "recipe_type"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" CHAR(512) UNIQUE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-07T21:04:54.359886
+CREATE TABLE "recipe"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT,
+    "type_id" INTEGER REFERENCES "recipe_type" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "description" TEXT,
+    "image" CHAR(512),
+    "servings" INTEGER,
+    "instruction_steps" TEXT,
+    "author" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "created_on" TIMESTAMP,
+    "created_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "modified_on" TIMESTAMP,
+    "modified_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "is_active" CHAR(1)
+);
+success!
+timestamp: 2025-06-07T21:04:54.398304
+CREATE TABLE "recipe_ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "recipe_id" INTEGER REFERENCES "recipe" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "ingredient_id" INTEGER REFERENCES "ingredient" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "quantity_per_serving" DOUBLE
+);
+success!
+timestamp: 2025-06-09T15:29:44.769730
+CREATE TABLE "auth_user"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "username" CHAR(512) UNIQUE,
+    "email" CHAR(512) UNIQUE,
+    "password" CHAR(512),
+    "first_name" CHAR(512),
+    "last_name" CHAR(512),
+    "sso_id" CHAR(512),
+    "action_token" CHAR(512),
+    "last_password_change" TIMESTAMP,
+    "past_passwords_hash" TEXT
+);
+success!
+timestamp: 2025-06-09T15:29:44.861091
+CREATE TABLE "auth_user_tag_groups"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "tagpath" CHAR(512),
+    "record_id" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
+);
+success!
+timestamp: 2025-06-09T15:29:44.938216
+CREATE TABLE "ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT UNIQUE,
+    "unit" TEXT,
+    "calories_per_unit" DOUBLE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-09T15:29:44.993801
+CREATE TABLE "recipe_type"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" CHAR(512) UNIQUE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-09T15:29:45.049461
+CREATE TABLE "recipe"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT,
+    "type_id" INTEGER REFERENCES "recipe_type" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "description" TEXT,
+    "image" CHAR(512),
+    "servings" INTEGER,
+    "instruction_steps" TEXT,
+    "author" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "created_on" TIMESTAMP,
+    "created_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "modified_on" TIMESTAMP,
+    "modified_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "is_active" CHAR(1)
+);
+success!
+timestamp: 2025-06-09T15:29:45.078161
+CREATE TABLE "recipe_ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "recipe_id" INTEGER REFERENCES "recipe" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "ingredient_id" INTEGER REFERENCES "ingredient" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "quantity_per_serving" DOUBLE
+);
+success!
+timestamp: 2025-06-09T16:03:40.941846
+CREATE TABLE "auth_user"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "username" CHAR(512) UNIQUE,
+    "email" CHAR(512) UNIQUE,
+    "password" CHAR(512),
+    "first_name" CHAR(512),
+    "last_name" CHAR(512),
+    "sso_id" CHAR(512),
+    "action_token" CHAR(512),
+    "last_password_change" TIMESTAMP,
+    "past_passwords_hash" TEXT
+);
+success!
+timestamp: 2025-06-09T16:03:40.979978
+CREATE TABLE "auth_user_tag_groups"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "tagpath" CHAR(512),
+    "record_id" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
+);
+success!
+timestamp: 2025-06-09T16:03:41.031720
+CREATE TABLE "ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT UNIQUE,
+    "unit" TEXT,
+    "calories_per_unit" DOUBLE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-09T16:03:41.070961
+CREATE TABLE "recipe_type"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" CHAR(512) UNIQUE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-09T16:03:41.113031
+CREATE TABLE "recipe"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT,
+    "type_id" INTEGER REFERENCES "recipe_type" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "description" TEXT,
+    "image" CHAR(512),
+    "servings" INTEGER,
+    "instruction_steps" TEXT,
+    "author" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "created_on" TIMESTAMP,
+    "created_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "modified_on" TIMESTAMP,
+    "modified_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "is_active" CHAR(1)
+);
+success!
+timestamp: 2025-06-09T16:03:41.141848
+CREATE TABLE "recipe_ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "recipe_id" INTEGER REFERENCES "recipe" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "ingredient_id" INTEGER REFERENCES "ingredient" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "quantity_per_serving" DOUBLE
+);
+success!
+success!
+timestamp: 2025-06-09T16:40:35.163505
+CREATE TABLE "auth_user"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "username" CHAR(512) UNIQUE,
+    "email" CHAR(512) UNIQUE,
+    "password" CHAR(512),
+    "first_name" CHAR(512),
+    "last_name" CHAR(512),
+    "sso_id" CHAR(512),
+    "action_token" CHAR(512),
+    "last_password_change" TIMESTAMP,
+    "past_passwords_hash" TEXT
+);
+success!
+timestamp: 2025-06-09T16:40:35.200644
+CREATE TABLE "auth_user_tag_groups"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "tagpath" CHAR(512),
+    "record_id" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
+);
+success!
+timestamp: 2025-06-09T16:40:35.255971
+CREATE TABLE "ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT UNIQUE,
+    "unit" TEXT,
+    "calories_per_unit" DOUBLE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-09T16:40:35.300626
+CREATE TABLE "recipe_type"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" CHAR(512) UNIQUE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-09T16:40:35.341086
+CREATE TABLE "recipe"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT,
+    "type_id" INTEGER REFERENCES "recipe_type" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "description" TEXT,
+    "image" CHAR(512),
+    "servings" INTEGER,
+    "instruction_steps" TEXT,
+    "author" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "created_on" TIMESTAMP,
+    "created_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "modified_on" TIMESTAMP,
+    "modified_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "is_active" CHAR(1)
+);
+success!
+timestamp: 2025-06-09T16:40:35.389997
+CREATE TABLE "recipe_ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "recipe_id" INTEGER REFERENCES "recipe" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "ingredient_id" INTEGER REFERENCES "ingredient" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "quantity_per_serving" CHAR(512)
+);
+success!
+timestamp: 2025-06-10T14:59:16.663002
+ALTER TABLE "recipe" ADD "type" TEXT;
+success!
+success!
+success!
+success!
+timestamp: 2025-06-10T15:04:57.505615
+CREATE TABLE "auth_user"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "username" CHAR(512) UNIQUE,
+    "email" CHAR(512) UNIQUE,
+    "password" CHAR(512),
+    "first_name" CHAR(512),
+    "last_name" CHAR(512),
+    "sso_id" CHAR(512),
+    "action_token" CHAR(512),
+    "last_password_change" TIMESTAMP,
+    "past_passwords_hash" TEXT
+);
+success!
+timestamp: 2025-06-10T15:04:57.548507
+CREATE TABLE "auth_user_tag_groups"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "tagpath" CHAR(512),
+    "record_id" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
+);
+success!
+timestamp: 2025-06-10T15:04:57.578423
+CREATE TABLE "ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT UNIQUE,
+    "unit" TEXT,
+    "calories_per_unit" DOUBLE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-10T15:04:57.624576
+CREATE TABLE "recipe"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT,
+    "type" TEXT,
+    "description" TEXT,
+    "image" CHAR(512),
+    "servings" INTEGER,
+    "instruction_steps" TEXT,
+    "author" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "created_on" TIMESTAMP,
+    "created_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "modified_on" TIMESTAMP,
+    "modified_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "is_active" CHAR(1)
+);
+success!
+timestamp: 2025-06-10T15:04:57.668318
+CREATE TABLE "recipe_ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "recipe_id" INTEGER REFERENCES "recipe" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "ingredient_id" INTEGER REFERENCES "ingredient" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "quantity_per_serving" CHAR(512)
+);
+success!
+timestamp: 2025-06-10T15:51:54.318077
+CREATE TABLE "auth_user"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "username" CHAR(512) UNIQUE,
+    "email" CHAR(512) UNIQUE,
+    "password" CHAR(512),
+    "first_name" CHAR(512),
+    "last_name" CHAR(512),
+    "sso_id" CHAR(512),
+    "action_token" CHAR(512),
+    "last_password_change" TIMESTAMP,
+    "past_passwords_hash" TEXT
+);
+success!
+timestamp: 2025-06-10T15:51:54.335340
+CREATE TABLE "auth_user_tag_groups"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "tagpath" CHAR(512),
+    "record_id" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
+);
+success!
+timestamp: 2025-06-10T15:51:54.366678
+CREATE TABLE "ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT UNIQUE,
+    "unit" TEXT,
+    "calories_per_unit" DOUBLE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-10T15:51:54.417307
+CREATE TABLE "recipe"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT,
+    "type" TEXT,
+    "description" TEXT,
+    "image" CHAR(512),
+    "servings" INTEGER,
+    "instruction_steps" TEXT,
+    "author" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "created_on" TIMESTAMP,
+    "created_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "modified_on" TIMESTAMP,
+    "modified_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "is_active" CHAR(1)
+);
+success!
+timestamp: 2025-06-10T15:51:54.458384
+CREATE TABLE "recipe_ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "recipe_id" INTEGER REFERENCES "recipe" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "ingredient_id" INTEGER REFERENCES "ingredient" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "quantity_per_serving" CHAR(512)
+);
+success!
+timestamp: 2025-06-10T16:05:33.713895
+ALTER TABLE "recipe" ADD "total_calories" DOUBLE;
+success!
+timestamp: 2025-06-10T16:12:46.062023
+CREATE TABLE "auth_user"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "username" CHAR(512) UNIQUE,
+    "email" CHAR(512) UNIQUE,
+    "password" CHAR(512),
+    "first_name" CHAR(512),
+    "last_name" CHAR(512),
+    "sso_id" CHAR(512),
+    "action_token" CHAR(512),
+    "last_password_change" TIMESTAMP,
+    "past_passwords_hash" TEXT
+);
+success!
+timestamp: 2025-06-10T16:12:46.124297
+CREATE TABLE "auth_user_tag_groups"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "tagpath" CHAR(512),
+    "record_id" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  
+);
+success!
+timestamp: 2025-06-10T16:12:46.183605
+CREATE TABLE "ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT UNIQUE,
+    "unit" TEXT,
+    "calories_per_unit" DOUBLE,
+    "description" TEXT
+);
+success!
+timestamp: 2025-06-10T16:12:46.201674
+CREATE TABLE "recipe"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "name" TEXT,
+    "type" TEXT,
+    "description" TEXT,
+    "image" CHAR(512),
+    "servings" INTEGER,
+    "instruction_steps" TEXT,
+    "total_calories" DOUBLE,
+    "author" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "created_on" TIMESTAMP,
+    "created_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "modified_on" TIMESTAMP,
+    "modified_by" INTEGER REFERENCES "auth_user" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "is_active" CHAR(1)
+);
+success!
+timestamp: 2025-06-10T16:12:46.230491
+CREATE TABLE "recipe_ingredient"(
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT,
+    "recipe_id" INTEGER REFERENCES "recipe" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "ingredient_id" INTEGER REFERENCES "ingredient" ("id") ON DELETE CASCADE ON UPDATE CASCADE  ,
+    "quantity_per_serving" CHAR(512)
+);
+success!

@@ -1,0 +1,223 @@
+"use strict";
+
+function clone(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+let app = {};
+
+app.empty_new_recipe = {
+  name: "",
+  type: "",
+  description: "",
+  servings: 0,
+  instruction_steps: "",
+  ingredients: [],
+};
+
+app.empty_new_ingredient = {
+  name: "",
+  unit: "",
+  calories_per_unit: 0,
+  description: "",
+};
+
+app.config = {
+  data: function () {
+    return {
+      recipe: clone(app.empty_new_recipe),
+      ingredient: clone(app.empty_new_ingredient),
+      recipes: [],
+      selected_recipes: [],
+      ingredients: [],
+      selected_ingredients: [],
+      recipe_types: [],
+      selected_recipe_types: [],
+      editing: { current: null },
+      quantity: "",
+      recipe_search_query: "",
+      ingredient_search_query: "",
+      error_message: "",
+    };
+  },
+  methods: {
+    search_recipes: function () {
+      const query = this.recipe_search_query.toLowerCase().trim();
+      if (!query) {
+        this.selected_recipes = [];
+        return;
+      }
+
+      fetch(`/recipes/api/recipes?query=${encodeURIComponent(query)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "ok") {
+            this.selected_recipes = data.recipes;
+          }
+        });
+    },
+    create_recipe: function () {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(this.recipe),
+      };
+
+      fetch("/recipes/api/recipes", options)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            this.recipes.unshift(data.recipe);
+            this.recipe = clone(app.empty_new_recipe); // Reset recipe submission form
+          } else {
+            this.error_message = data.errors;
+          }
+        });
+    },
+    edit_recipe: function (recipe) {
+      this.cancel();
+      this.editing = { current: recipe, old: clone(recipe) };
+    },
+    update_recipe: function (recipe) {
+      const options = {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: recipe.name,
+          type: recipe.type,
+          description: recipe.description,
+          servings: recipe.servings,
+          instruction_steps: recipe.instruction_steps,
+        }),
+      };
+
+      fetch(`/recipes/api/recipes/${recipe.id}`, options)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok" && !data.errors) {
+            this.recipes = data.recipes;
+            this.error_message = "";
+            this.editing = { current: null };
+          } else {
+            this.error_message = data.errors;
+          }
+        });
+    },
+    cancel: function () {
+      // cancel search
+    },
+    delete_recipe: function (recipe) {
+      fetch(`/recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok" && !data.errors) {
+            app.load_everything();
+          }
+        });
+    },
+    search_ingredients: function () {
+      const query = this.ingredient_search_query.toLowerCase().trim();
+      if (!query) {
+        this.selected_recipes = [];
+        return;
+      }
+
+      fetch(`/recipes/api/ingredient?query=${encodeURIComponent(query)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "ok") {
+            this.selected_ingredients = data.ingredients;
+          }
+        });
+    },
+    create_ingredient: function () {
+      const options = {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(this.ingredient),
+      };
+
+      fetch("/recipes/api/ingredient", options)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            this.ingredients.unshift(data.ingredient);
+            this.ingredient = clone(app.empty_new_ingredient); // Reset ingredient submission form
+          } else {
+            this.error_message = data.errors;
+          }
+        });
+    },
+    update_recipe_ingredient: function (recipe) {
+      const options = {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ingredient: this.ingredient,
+          quantity: this.quantity,
+        }),
+      };
+
+      fetch(`/recipes/api/${recipe.id}/ingredient`, options)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            this.ingredient = clone(app.empty_new_ingredient);
+            this.quantity = "";
+          } else {
+            this.error_message = data.errors;
+          }
+        });
+    },
+    load_everything: function () {
+      // this will be used to run the inital gets on the homepage
+      this.load_recipes();
+      this.load_recipe_types();
+      this.load_ingredients();
+    },
+    load_recipes: function () {
+      fetch("/recipes/api/recipes")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            this.recipes = data.recipes;
+          }
+        });
+    },
+    load_recipe_types: function () {
+      fetch("/recipes/api/recipe_type")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            this.recipe_types = data.recipe_types;
+          }
+        });
+    },
+    load_ingredients: function () {
+      fetch("/recipes/api/ingredient_list")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status == "ok") {
+            this.ingredients = data.ingredients;
+          }
+        });
+    },
+  },
+};
+app.vue = Vue.createApp(app.config).mount("#app");
+app.vue.load_everything();
+
+// to handle our mutliple instructions steps, insert the, as an array then do
+// instruction_steps = "\n::\n".join(data["instruction_steps"])
+// this will allow us to keep the steps in one string seperated by "\n::\n"
+// then when we have to retrieve some steps we can use this line
+// steps = recipe.instruction_steps.split("\n::\n")
+// which will allow us to split it back into an array format for displaying
