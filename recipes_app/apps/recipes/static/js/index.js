@@ -47,11 +47,7 @@ app.config = {
         return;
       }
 
-      fetch(
-        `/recipes/api/recipes?name=${encodeURIComponent(
-          query
-        )}&type=${encodeURIComponent(query)}`
-      )
+      fetch(`/recipes/api/recipes?query=${encodeURIComponent(query)}`)
         .then((res) => res.json())
         .then((data) => {
           if (data.status === "ok") {

@@ -74,18 +74,12 @@ def create_recipe():
 @action("api/recipes", method="GET")
 @action.uses(db)
 def get_recipe():
-    # get recipe name and type from query
-    recipe_name = request.query.get("name")
-    recipe_type = request.query.get("type")
+    strSearch = request.query.get("query", "")
 
-    # filter recipes by name and type
-    query = db.recipe.id > 0
-    if recipe_name:
-        query &= db.recipe.name.contains(recipe_name)
-    if recipe_type:
-        query &= db.recipe.type.contains(recipe_type)
-
+    # filter recipes by name or type
+    query = (db.recipe.name.contains(strSearch)) | (db.recipe.type.contains(strSearch))
     recipes = [row.as_dict() for row in db(query).select()]
+
     return dict(status="ok", recipes=recipes)
 
 # For selecting a recipe
