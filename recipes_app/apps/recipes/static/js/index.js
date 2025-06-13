@@ -52,9 +52,21 @@ app.config = {
       error_message: "",
       showForm: false,
       showRecipeModal: false,
+      currentUserEmail: null,
+      isAuthenticated: false,
     };
   },
   methods: {
+    check_authentication: function() {
+      const userElement = document.querySelector('nav a.navbar-link.is-primary');
+      if (userElement && userElement.textContent.trim()) {
+        this.currentUserEmail = userElement.textContent.trim();
+        this.isAuthenticated = true;
+      } else {
+        this.isAuthenticated = false;
+        this.currentUserEmail = null;
+      }
+    },
     get_current_user: function () {
       fetch("/api/user_info")
         .then(res => res.json())
@@ -296,6 +308,7 @@ app.config = {
 };
 app.vue = Vue.createApp(app.config).mount("#app");
 app.vue.load_everything();
+app.vue.check_authentication();
 app.vue.get_current_user();
 
 // to handle our mutliple instructions steps, insert the, as an array then do
