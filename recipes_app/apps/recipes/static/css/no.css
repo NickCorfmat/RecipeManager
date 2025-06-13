@@ -560,8 +560,33 @@ ul.tags-list li[data-selected=true] {
 
 /*************************************************
   Search section
-**************************************************
-/* search section */
+**************************************************/
+
+.recipe-search-container {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+  width: 100%;
+  margin: 10px 0 35px 0;
+  height: 3rem;
+}
+
+.recipe-search-bar-input {
+  width: 75%;
+  height: 100%;
+}
+
+.recipe-search-bar-submit {
+  width: 25%;
+  height: 100%;
+  box-shadow: none;
+}
+
+.recipe-search-bar-submit:hover {
+  transform: scale(1.01);
+  transition: 0.2s ease;
+}
+
 .search-section {
     padding: 40px 0;
     background: var(--white);
@@ -798,8 +823,26 @@ ul.tags-list li[data-selected=true] {
     box-shadow: 0 0 0 3px rgba(123, 179, 232, 0.2);
 }
 
+/*************************************************
+  recipe results
+*************************************************/
 
+.recipe-card {
+  margin: 30px 0 30px 0;
+  background: linear-gradient(45deg, #ece2d9, #f0d6c0);
+  padding: 0 10px 0 10px;
+  border-radius: 10px;
+}
 
+.recipe-card:hover {
+  cursor: pointer;
+  transform: scale(1.02);
+  transition: 0.15s ease;
+}
+
+.recipe-image {
+  border-radius: 5px;
+}
 
 /*************************************************
   recipes modal view

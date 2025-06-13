@@ -7,18 +7,20 @@
 <div id="app">
   <div class="section">
     <div class="container">
-      <p class="title is-4">Search for recipes</p>
-      <input 
-      type="text" 
-      class="intput"
-      placeholder="Search recipes by name or type..." 
-      v-model="recipe_search_query" 
-      />
+
+      <p class="title is-3">Find your next favorite dish!</p>
+      <div class="recipe-search-container">
+        <input 
+        type="text" 
+        class="recipe-search-bar-input"
+        placeholder="Explore delicious recipes..." 
+        v-model="recipe_search_query" 
+        />
+        <button type="button" class="recipe-search-bar-submit" @click="search_recipes">Search</button>
       </div>
 
       <!-- button to browse all recipes optional if we have time -->
       <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
-      <button type="button" class="button is-link" @click="search_recipes">Search</button>
 
     <!-- search results -->
     <div class="search-results">
@@ -241,16 +243,20 @@
   <!-- Layered Floating buttons for My Recipes and Add Recipe -->
   <div class="floating-button-group">
     <!-- My Recipes Button -->
-    <div class="floating-button-label">My Recipes</div>
-    <button class="button is-info floating-button" @click="showMyRecipesModal = true">
+    <div>
+      <button class="button is-info floating-button" @click="showMyRecipesModal = true">
       <i class="fas fa-list"></i>
-    </button>
+      </button>
+      <div class="floating-button-label">My Recipes</div>
+    </div>
 
     <!-- Add New Recipe Button -->
-    <div class="floating-button-label">Add Recipe</div>
-    <button class="button is-primary floating-button" @click="showRecipeModal = true">
-      <span class="icon"><i class="fas fa-plus"></i></span>
-    </button>
+    <div>
+      <button class="button is-primary floating-button" @click="showRecipeModal = true">
+        <span class="icon"><i class="fas fa-plus"></i></span>
+      </button>
+      <div class="floating-button-label">Add Recipe</div>
+    </div>
   </div>
 
 </div>
