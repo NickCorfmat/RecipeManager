@@ -18,7 +18,7 @@ db.define_table(
     Field("servings", "integer", default=1, requires=IS_INT_IN_RANGE(1,None)),
     Field("instruction_steps", "text", requires=IS_NOT_EMPTY()),
     Field("calories", "float", default=0),
-    Field("author", "reference auth_user", default=lambda: auth.user_id, readable=False, writable=False, requires=IS_NOT_EMPTY()),
+    Field("author", "reference auth_user", default=lambda: auth.user_id, readable=False, requires=IS_NOT_EMPTY()),
     auth.signature,
 )
 

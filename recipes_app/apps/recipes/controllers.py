@@ -30,7 +30,7 @@ def index():
 
 # To create a recipe
 @action("api/recipes", method="POST")
-@action.uses(auth, db)
+@action.uses(auth.user, db)
 def create_recipe():
     user = auth.get_user()
     if not user:
@@ -38,7 +38,7 @@ def create_recipe():
 
     # Checks each field for any requirement errors
     data = request.json
-    required_fields = ["name", "type", "description", "servings", "instruction_steps", "ingredients", "image"]
+    required_fields = ["name", "type", "description", "servings", "instruction_steps", "ingredients"]
     missing = [field for field in required_fields if data.get(field) is None]
     if missing:
         return dict(errors=f"Missing fields: {', '.join(missing)}")

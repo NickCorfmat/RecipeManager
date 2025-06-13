@@ -260,19 +260,19 @@ app.config = {
     },
     submitRecipe: function () {
       console.log("Submit Recipe button clicked");
-      const steps = this.newRecipe.instructions
-      .map(step => step.description.trim())
-      .filter(desc => desc.length > 0)
-      .join('\r\n');
 
-    
+      const steps = this.newRecipe.instructions
+        .map(step => step.description.trim())
+        .filter(desc => desc.length > 0)
+        .join('\r\n');
+
       const ingredients = this.recipeIngredients.map(i => ({
-        name: i.name,
+        ingredient_id: i.id,
         quantity: parseFloat(i.quantity),
         unit: i.unit
       }));
-    
-      this.recipe = {
+
+      const payload = {
         name: this.newRecipe.name.trim(),
         type: this.newRecipe.type,
         description: this.newRecipe.description.trim(),
@@ -281,23 +281,41 @@ app.config = {
         ingredients: ingredients,
         image_url: this.newRecipe.image_url || ""
       };
-    
-      if (!this.recipe.name || !this.recipe.description || ingredients.length === 0 || !steps) {
+      
+       console.log("Payload:", payload);
+
+      if (!payload.name || !payload.description || ingredients.length === 0 || !steps) {
         this.error_message = "Please fill out all required fields.";
+        console.warn("Validation failed. Not sending.");
         return;
       }
-    
-      this.create_recipe();
-      this.newRecipe = {
-        name: "",
-        type: [],
-        description: "",
-        servings: 1,
-        image_url: "",
-        instructions: [{ description: "" }],
-      };
-      this.recipeIngredients = [];
-    },  
+      console.log("Sending POST to /api/recipes");
+      fetch("/recipes/api/recipes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "ok") {
+            this.load_recipes();  // optional: refresh recipes list
+            this.error_message = "";
+            this.newRecipe = {
+              name: "",
+              type: [],
+              description: "",
+              servings: 1,
+              image: "",
+              instructions: [{ description: "" }],
+            };
+            this.recipeIngredients = [];
+            this.showRecipeModal = false;
+          } else {
+            this.error_message = data.errors || "Error creating recipe.";
+          }
+        });
+        console.log("Sent POST to /api/recipes");
+    },
     delete_recipe: function (recipe) {
       fetch(`/recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
         .then((res) => res.json())
