@@ -18,24 +18,13 @@
 
       <!-- button to browse all recipes optional if we have time -->
       <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
-      <button type="button" class="button is-link" @click="search_recipes">Search Recipe</button>
-
-      <!-- search ingredient -->
-      <input 
-      type="text" 
-      class="input"
-      placeholder="Search ingredient..." 
-      v-model="ingredient_search_query" 
-      />
-
-      <button type="button" class="button is-link" @click="search_ingredients">Search Ingredient</button>
-    </section>
+      <button type="button" class="button is-link" @click="search_recipes">Search</button>
 
     <!-- search results -->
     <div class="search-results">
       <div 
       class="recipe-card" 
-      v-for="recipe in recipes" 
+      v-for="recipe in selected_recipes.length ? selected_recipes : recipes"
       :key="recipe.id" 
       @click="openRecipe(recipe)"
       >
@@ -64,14 +53,24 @@
         <!-- Title & image -->
         <h2 class="title is-4">{{ selectedRecipe.name }}</h2>
         <img 
-          :src="selectedRecipe.image_url || '/static/default_recipe.jpg'" 
+          :src="selectedRecipe.image || '/static/default_recipe.jpg'" 
             alt="Recipe Image" 
             class="recipe-image-large" 
         />
 
         <!-- Tags for recipe type(s) -->
         <div class="tags mb-3">
+          <!-- If `type` is a string, show as a single tag -->
           <span 
+            v-if="typeof selectedRecipe.type === 'string'"
+            class="tag is-info is-light"
+          >
+            {{ selectedRecipe.type }}
+          </span>
+
+          <!-- If `type` is an array, loop through it -->
+          <span 
+            v-else 
             class="tag is-info is-light" 
             v-for="(type, index) in selectedRecipe.type" 
             :key="index"
@@ -122,7 +121,7 @@
             Calories: {{ selectedRecipe.calories }} kcal
           </p>
         </div>
-        <button @click="closeModal">Close</button>
+        <button @click="closeRecipe">Close</button>
       </div>
     </div>
 
@@ -204,7 +203,7 @@
             <button type="button" class="button is-small is-link mt-2" @click="addStep">+ Add Step</button>
           <button type="submit">Publish Recipe</button>
       </form>
-      <button @click="closeModal">Close</button>
+      <button @click="closeRecipe">Close</button>
     </div>  
   </div>
 

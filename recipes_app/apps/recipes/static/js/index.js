@@ -50,6 +50,8 @@ app.config = {
       currentUserId: null,
       showMyRecipesModal: false,
       error_message: "",
+      showForm: false,
+      showRecipeModal: false,
     };
   },
   methods: {
@@ -131,17 +133,32 @@ app.config = {
     cancel: function () {
       // cancel search
     },
-    openRecipe: function(recipe) {
-      this.selectedRecipe = recipe;
+    openRecipe(recipe) {
+      fetch(`/recipes/api/recipes/${recipe.id}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "ok") {
+            const r = data.recipe;
+
+            // Split instructions into list of steps using any kind of newline
+            r.instructions = r.instruction_steps
+              .split(/\r?\n+/) // handles \n, \r\n, or \r
+              .filter(step => step.trim() !== "") // remove blank lines
+              .map(step => ({ description: step }));
+
+            this.selectedRecipe = r;
+          }
+        });
     },
     closeRecipe: function() {
       this.selectedRecipe = null;
     },
     submitRecipe: function () {
       const steps = this.newRecipe.instructions
-        .map(step => step.description.trim())
-        .filter(step => step !== "")
-        .join("\n::\n");
+      .map(step => step.description.trim())
+      .filter(desc => desc.length > 0)
+      .join('\r\n');
+
     
       const ingredients = this.recipeIngredients.map(i => ({
         name: i.name,
@@ -156,6 +173,7 @@ app.config = {
         servings: this.newRecipe.servings,
         instruction_steps: steps,
         ingredients: ingredients,
+        image_url: this.newRecipe.image_url || ""
       };
     
       if (!this.recipe.name || !this.recipe.description || ingredients.length === 0 || !steps) {
