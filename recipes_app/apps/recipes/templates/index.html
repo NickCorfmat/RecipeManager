@@ -6,8 +6,9 @@
 
 <div id="app">
   <div class="section">
-    <div class="container">
 
+     <!-- recipe search bar -->
+    <div class="container">
       <p class="title is-3">Find your next favorite dish!</p>
       <div class="recipe-search-container">
         <input 
@@ -19,10 +20,7 @@
         <button type="button" class="recipe-search-bar-submit" @click="search_recipes">Search</button>
       </div>
 
-      <!-- button to browse all recipes optional if we have time -->
-      <!-- <a href="[[=URL('browse')]]" class="button is-primary">Browse All Recipes</a> -->
-
-    <!-- search results -->
+    <!-- recipe search results -->
     <div class="search-results">
       <div 
       class="recipe-card" 
@@ -45,6 +43,36 @@
           </div>
         </div>
       </div>
+    </div>
+    <div class="ingredient-container">
+
+      <!-- ingredient search bar -->
+      <div class="container">
+        <p class="title is-3">Discover tasty new ingredients!</p>
+        <div class="recipe-search-container">
+          <input 
+          type="text" 
+          class="recipe-search-bar-input"
+          placeholder="Explore ingredients..." 
+          v-model="ingredient_search_query" 
+          />
+          <button type="button" class="recipe-search-bar-submit" @click="search_ingredients">Search</button>
+        </div>  
+      </div>
+
+      <!-- ingredient search results -->
+      <div class="search-results">
+      <div 
+        class="ingredient-card" 
+        v-for="ingredient in selected_ingredients.length ? selected_ingredients : ingredients"
+        :key="ingredient.id" 
+        >
+        <h3>Name: {{ ingredient.name }}</h3>
+        <p>Unit: {{ ingredient.unit }}</p>
+        <p>Calories Per Serving: {{ ingredient.calories_per_serving }}</p>
+        <p>Description: {{ ingredient.description }}</p>
+      </div>
+    </div>
     </div>
       
     <!-- Modal popup for full recipe info -->

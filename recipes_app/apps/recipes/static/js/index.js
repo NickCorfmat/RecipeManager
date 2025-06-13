@@ -1,8 +1,5 @@
 "use strict";
 
-
-
-
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
@@ -24,7 +21,6 @@ app.empty_new_ingredient = {
   calories_per_unit: 0,
   description: "",
 };
-
 
 app.config = {
   data: function () {
@@ -74,8 +70,10 @@ app.config = {
     };
   },
   methods: {
-    check_authentication: function() {
-      const userElement = document.querySelector('nav a.navbar-link.is-primary');
+    check_authentication: function () {
+      const userElement = document.querySelector(
+        "nav a.navbar-link.is-primary"
+      );
       if (userElement && userElement.textContent.trim()) {
         this.currentUserEmail = userElement.textContent.trim();
         this.isAuthenticated = true;
@@ -83,13 +81,13 @@ app.config = {
       } else {
         this.isAuthenticated = false;
         this.currentUserEmail = null;
-	this.currentUserId = null;
+        this.currentUserId = null;
       }
     },
     get_current_user: function () {
       fetch("/api/user_info")
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (data.status === "ok") {
             this.currentUserId = data.id;
           }
@@ -133,11 +131,11 @@ app.config = {
           if (data.status == "ok") {
             this.recipes.unshift(data.recipe);
             this.recipe = clone(app.empty_new_recipe); // Reset recipe submission form
-	    this.showForm = false; // closes the form
-	    this.load_recipes(); // helps to refreshlist
+            this.showForm = false; // closes the form
+            this.load_recipes(); // helps to refreshlist
           } else {
             this.error_message = data.errors;
-	    alert('Error: ' + (data.errors || 'Failed to create recipe'));
+            alert("Error: " + (data.errors || "Failed to create recipe"));
           }
         });
     },
@@ -157,7 +155,7 @@ app.config = {
           description: recipe.description,
           servings: recipe.servings,
           instruction_steps: recipe.instruction_steps,
-	  image_url: recipe.image_url
+          image_url: recipe.image_url,
         }),
       };
 
@@ -178,22 +176,22 @@ app.config = {
     },
     openRecipe(recipe) {
       fetch(`/recipes/api/recipes/${recipe.id}`)
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (data.status === "ok") {
             const r = data.recipe;
 
             // Split instructions into list of steps using any kind of newline
             r.instructions = r.instruction_steps
               .split(/\r?\n+/) // handles \n, \r\n, or \r
-              .filter(step => step.trim() !== "") // remove blank lines
-              .map(step => ({ description: step }));
+              .filter((step) => step.trim() !== "") // remove blank lines
+              .map((step) => ({ description: step }));
 
             this.selectedRecipe = r;
           }
         });
     },
-    closeRecipe: function() {
+    closeRecipe: function () {
       this.selectedRecipe = null;
     },
     addStep() {
@@ -203,13 +201,15 @@ app.config = {
       this.newRecipe.instructions.splice(index, 1);
     },
     addSelectedIngredient() {
-      const ing = this.ingredients.find(i => i.id === parseInt(this.selectedIngredientId));
-      if (ing && !this.recipeIngredients.some(i => i.id === ing.id)) {
+      const ing = this.ingredients.find(
+        (i) => i.id === parseInt(this.selectedIngredientId)
+      );
+      if (ing && !this.recipeIngredients.some((i) => i.id === ing.id)) {
         this.recipeIngredients.push({
           id: ing.id,
           name: ing.name,
           quantity: "",
-          unit: ""
+          unit: "",
         });
         this.selectedIngredientId = "";
       }
@@ -219,7 +219,11 @@ app.config = {
       const name = this.newIngredientName.trim();
       if (!name) return;
 
-      if (this.recipeIngredients.some(i => i.name.toLowerCase() === name.toLowerCase())) {
+      if (
+        this.recipeIngredients.some(
+          (i) => i.name.toLowerCase() === name.toLowerCase()
+        )
+      ) {
         this.error_message = "This ingredient is already added.";
         return;
       }
@@ -227,38 +231,38 @@ app.config = {
       // new ingredient
       const newIng = {
         name: name,
-        unit: "g", 
+        unit: "g",
         calories_per_unit: 0,
-        description: ""
+        description: "",
       };
 
       // store it in the database
       fetch("/recipes/api/ingredient", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newIng)
+        body: JSON.stringify(newIng),
       })
-      .then(res => res.json())
-      .then(data => {
-        if (data.status === "ok") {
-          const saved = data.ingredient;
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "ok") {
+            const saved = data.ingredient;
 
-          // add to dropdown list
-          this.ingredients.push(saved);
+            // add to dropdown list
+            this.ingredients.push(saved);
 
-          // add to display list
-          this.recipeIngredients.push({
-            id: saved.id,
-            name: saved.name,
-            quantity: "",
-            unit: saved.unit
-          });
+            // add to display list
+            this.recipeIngredients.push({
+              id: saved.id,
+              name: saved.name,
+              quantity: "",
+              unit: saved.unit,
+            });
 
-          this.newIngredientName = "";
-        } else {
-          this.error_message = data.errors || "Failed to create ingredient.";
-        }
-      });
+            this.newIngredientName = "";
+          } else {
+            this.error_message = data.errors || "Failed to create ingredient.";
+          }
+        });
     },
 
     removeIngredient(index) {
@@ -268,14 +272,14 @@ app.config = {
       console.log("Submit Recipe button clicked");
 
       const steps = this.newRecipe.instructions
-        .map(step => step.description.trim())
-        .filter(desc => desc.length > 0)
-        .join('\r\n');
+        .map((step) => step.description.trim())
+        .filter((desc) => desc.length > 0)
+        .join("\r\n");
 
-      const ingredients = this.recipeIngredients.map(i => ({
+      const ingredients = this.recipeIngredients.map((i) => ({
         ingredient_id: i.id,
         quantity: parseFloat(i.quantity),
-        unit: i.unit
+        unit: i.unit,
       }));
 
       const payload = {
@@ -285,12 +289,17 @@ app.config = {
         servings: this.newRecipe.servings,
         instruction_steps: steps,
         ingredients: ingredients,
-        image_url: this.newRecipe.image_url || ""
+        image_url: this.newRecipe.image_url || "",
       };
-      
-       console.log("Payload:", payload);
 
-      if (!payload.name || !payload.description || ingredients.length === 0 || !steps) {
+      console.log("Payload:", payload);
+
+      if (
+        !payload.name ||
+        !payload.description ||
+        ingredients.length === 0 ||
+        !steps
+      ) {
         this.error_message = "Please fill out all required fields.";
         console.warn("Validation failed. Not sending.");
         return;
@@ -304,7 +313,7 @@ app.config = {
         .then((res) => res.json())
         .then((data) => {
           if (data.status === "ok") {
-            this.load_recipes();  // optional: refresh recipes list
+            this.load_recipes(); // optional: refresh recipes list
             this.error_message = "";
             this.newRecipe = {
               name: "",
@@ -320,7 +329,7 @@ app.config = {
             this.error_message = data.errors || "Error creating recipe.";
           }
         });
-        console.log("Sent POST to /api/recipes");
+      console.log("Sent POST to /api/recipes");
     },
     delete_recipe: function (recipe) {
       fetch(`/recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
