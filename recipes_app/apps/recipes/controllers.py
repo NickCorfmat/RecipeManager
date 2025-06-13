@@ -352,7 +352,7 @@ def parse_instructions(raw_instructions):
             if len(line.strip()) > 3:
                 cleaned_lines.append(line.strip())
 
-    instructions = "\r\n".join(cleaned_lines)[:512]
+    instructions = "\r\n".join(cleaned_lines)
     return instructions
 
 
