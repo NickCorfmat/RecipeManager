@@ -1,5 +1,8 @@
 "use strict";
 
+
+
+
 function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
@@ -22,6 +25,7 @@ app.empty_new_ingredient = {
   description: "",
 };
 
+
 app.config = {
   data: function () {
     return {
@@ -41,6 +45,19 @@ app.config = {
       recipeIngredients: [],
       ingredients: [],
       selected_ingredients: [],
+      selectedIngredientId: "",
+      newIngredientName: "",
+      units: [
+        "grams",
+        "kilograms",
+        "liters",
+        "milliliters",
+        "cups",
+        "tablespoons",
+        "teaspoons",
+        "pieces",
+        "slices",
+      ],
       recipe_types: [],
       selected_recipe_types: [],
       editing: { current: null },
@@ -165,7 +182,76 @@ app.config = {
     closeRecipe: function() {
       this.selectedRecipe = null;
     },
+    addStep() {
+      this.newRecipe.instructions.push({ description: "" });
+    },
+    removeStep(index) {
+      this.newRecipe.instructions.splice(index, 1);
+    },
+    addSelectedIngredient() {
+      const ing = this.ingredients.find(i => i.id === parseInt(this.selectedIngredientId));
+      if (ing && !this.recipeIngredients.some(i => i.id === ing.id)) {
+        this.recipeIngredients.push({
+          id: ing.id,
+          name: ing.name,
+          quantity: "",
+          unit: ""
+        });
+        this.selectedIngredientId = "";
+      }
+    },
+
+    addNewIngredient() {
+      const name = this.newIngredientName.trim();
+      if (!name) return;
+
+      if (this.recipeIngredients.some(i => i.name.toLowerCase() === name.toLowerCase())) {
+        this.error_message = "This ingredient is already added.";
+        return;
+      }
+
+      // new ingredient
+      const newIng = {
+        name: name,
+        unit: "g", 
+        calories_per_unit: 0,
+        description: ""
+      };
+
+      // store it in the database
+      fetch("/recipes/api/ingredient", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newIng)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "ok") {
+          const saved = data.ingredient;
+
+          // add to dropdown list
+          this.ingredients.push(saved);
+
+          // add to display list
+          this.recipeIngredients.push({
+            id: saved.id,
+            name: saved.name,
+            quantity: "",
+            unit: saved.unit
+          });
+
+          this.newIngredientName = "";
+        } else {
+          this.error_message = data.errors || "Failed to create ingredient.";
+        }
+      });
+    },
+
+    removeIngredient(index) {
+      this.recipeIngredients.splice(index, 1);
+    },
     submitRecipe: function () {
+      console.log("Submit Recipe button clicked");
       const steps = this.newRecipe.instructions
       .map(step => step.description.trim())
       .filter(desc => desc.length > 0)
@@ -203,7 +289,7 @@ app.config = {
         instructions: [{ description: "" }],
       };
       this.recipeIngredients = [];
-    },    
+    },  
     delete_recipe: function (recipe) {
       fetch(`/recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
         .then((res) => res.json())

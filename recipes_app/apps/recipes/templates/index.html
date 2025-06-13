@@ -141,18 +141,14 @@
 
         <!-- Recipe type (should i make this a dropdown with the option to add new types like ingredients)-->
         <!-- <input type="text" class="input" placeholder="Recipe Type" v-model="newRecipe.type" required/> -->
-        <label class="label">Recipe Types</label>
-        <multiselect
-          v-model="newRecipe.type"
-          :options="recipeTypes"
-          :multiple="true"
-          :taggable="true"
-          tag-placeholder="Add new type"
-          placeholder="Select or add recipe types"
-          label="name"
-          track-by="name"
-          @tag="addRecipeType"
-        />
+        <div class="field">
+          <label class="label">Recipe Type</label>
+          <div class="control">
+            <input type="text" class="input" placeholder="e.g. Dessert, Pasta, etc." v-model="newRecipe.type" />
+          </div>
+        </div>
+
+
 
 
         <!-- Description (should i add a limit to how long the description can be?)-->
@@ -172,27 +168,52 @@
         </div>
 
         <!-- Ingredients -->
-        <h3 class="title is-5">Ingredients</h3>
-        <multiselect
-          v-model="recipeIngredients"
-          :options="ingredientsList"
-          :multiple="true"
-          :taggable="true"
-          tag-placeholder="Add new ingredient"
-          placeholder="Select or add ingredients"
-          label="name"
-          track-by="name"
-          @tag="addIngredient"
-        />
-        <div v-for="ingredient in recipeIngredients" :key="ingredient.id" class="ingredient-row">
-          <span>{{ ingredient.name }}</span>
-          <input class="input" type="number" v-model="ingredient.quantity" placeholder="Qty"/>
-          <select class="input" v-model="ingredient.unit">
-            <option disabled value="">Unit</option>
-            <option v-for="unit in units" :key="unit" :value="unit">{{ unit }}</option>
-          </select>
+
+        <div class="field">
+          <label class="label">Add Ingredient</label>
+          <div class="control has-addons">
+            <div class="select">
+              <select v-model="selectedIngredientId">
+                <option disabled value="">Choose an ingredient</option>
+                <option v-for="ing in ingredients" :value="ing.id">{{ ing.name }}</option>
+              </select>
+            </div>
+            <button class="button is-info" @click="addSelectedIngredient" :disabled="!selectedIngredientId">
+              Add
+            </button>
+          </div>
         </div>
 
+        <!-- add new ingredient -->
+        <div class="field mt-3">
+          <label class="label">Or add a new ingredient:</label>
+          <input class="input" v-model="newIngredientName" placeholder="e.g. Coconut Milk" />
+          <button class="button is-light is-small mt-1" @click="addNewIngredient">Add Custom Ingredient</button>
+        </div>
+
+        <!-- show selected ingredients and options -->
+        <div class="mt-4">
+          <h3 class="title is-5">Selected Ingredients</h3>
+          <div v-for="(ing, index) in recipeIngredients" :key="index" class="box">
+            <strong>{{ ing.name }}</strong>
+            <div class="columns mt-2">
+              <div class="column is-one-third">
+                <input class="input" type="number" min="0" v-model="ing.quantity" placeholder="Quantity" />
+              </div>
+              <div class="column is-one-third">
+                <div class="select is-fullwidth">
+                  <select v-model="ing.unit">
+                    <option disabled value="">Select unit</option>
+                    <option v-for="unit in units" :key="unit">{{ unit }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="column">
+                <button class="button is-small is-danger" @click="removeIngredient(index)">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
 
           <h3 class="title is-5">Instructions</h3>
@@ -205,6 +226,7 @@
             <div class="buttons mt-4">
               <button type="button" class="button is-link is-light" @click="addStep">+ Add Step</button>
               <button type="submit" class="button is-primary">Publish Recipe</button>
+
             </div>
       </form>
     </div>  
