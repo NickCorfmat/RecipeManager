@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780.99 178.85">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #0071bc;
+      }
+
+      .cls-1, .cls-2, .cls-3, .cls-4 {
+        isolation: isolate;
+      }
+
+      .cls-1, .cls-2, .cls-4 {
+        font-family: Baloo2-Bold, 'Baloo 2';
+        font-size: 136.06px;
+        font-weight: 700;
+      }
+
+      .cls-4 {
+        fill: #fff;
+      }
+    </style>
+  </defs>
+  <g class="cls-3">
+    <text class="cls-1" transform="translate(0 109.32)"><tspan x="0" y="0">&lt; </tspan></text>
+    <text class="cls-4" transform="translate(91.84 109.32)"><tspan x="0" y="0">1</tspan></text>
+    <text class="cls-4" transform="translate(143.68 109.32)"><tspan x="0" y="0">8 </tspan></text>
+    <text class="cls-4" transform="translate(245.73 109.32)"><tspan x="0" y="0">r</tspan></text>
+    <text class="cls-4" transform="translate(297.7 109.32)"><tspan x="0" y="0">ecip</tspan></text>
+    <text class="cls-4" transform="translate(550.5 109.32)"><tspan x="0" y="0">e</tspan></text>
+    <text class="cls-4" transform="translate(623.7 109.32)"><tspan x="0" y="0">s</tspan></text>
+    <text class="cls-2" transform="translate(688.6 109.32)"><tspan x="0" y="0"> </tspan></text>
+    <text class="cls-1" transform="translate(715 109.32)"><tspan x="0" y="0">&gt;</tspan></text>
+  </g>
+</svg>

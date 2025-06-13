@@ -29,6 +29,16 @@ app.config = {
       ingredient: clone(app.empty_new_ingredient),
       recipes: [],
       selected_recipes: [],
+      selectedRecipe: null,
+      newRecipe: {
+        name: "",
+        type: [],
+        description: "",
+        servings: 1,
+        image_url: "",
+        instructions: [{ description: "" }],
+      },
+      recipeIngredients: [],
       ingredients: [],
       selected_ingredients: [],
       recipe_types: [],
@@ -37,10 +47,23 @@ app.config = {
       quantity: "",
       recipe_search_query: "",
       ingredient_search_query: "",
+      currentUserId: null,
+      showMyRecipesModal: false,
       error_message: "",
+      showForm: false,
+      showRecipeModal: false,
     };
   },
   methods: {
+    get_current_user: function () {
+      fetch("/api/user_info")
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "ok") {
+            this.currentUserId = data.id;
+          }
+        });
+    },
     search_recipes: function () {
       const query = this.recipe_search_query.toLowerCase().trim();
       if (!query) {
@@ -110,6 +133,65 @@ app.config = {
     cancel: function () {
       // cancel search
     },
+    openRecipe(recipe) {
+      fetch(`/recipes/api/recipes/${recipe.id}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "ok") {
+            const r = data.recipe;
+
+            // Split instructions into list of steps using any kind of newline
+            r.instructions = r.instruction_steps
+              .split(/\r?\n+/) // handles \n, \r\n, or \r
+              .filter(step => step.trim() !== "") // remove blank lines
+              .map(step => ({ description: step }));
+
+            this.selectedRecipe = r;
+          }
+        });
+    },
+    closeRecipe: function() {
+      this.selectedRecipe = null;
+    },
+    submitRecipe: function () {
+      const steps = this.newRecipe.instructions
+      .map(step => step.description.trim())
+      .filter(desc => desc.length > 0)
+      .join('\r\n');
+
+    
+      const ingredients = this.recipeIngredients.map(i => ({
+        name: i.name,
+        quantity: parseFloat(i.quantity),
+        unit: i.unit
+      }));
+    
+      this.recipe = {
+        name: this.newRecipe.name.trim(),
+        type: this.newRecipe.type,
+        description: this.newRecipe.description.trim(),
+        servings: this.newRecipe.servings,
+        instruction_steps: steps,
+        ingredients: ingredients,
+        image_url: this.newRecipe.image_url || ""
+      };
+    
+      if (!this.recipe.name || !this.recipe.description || ingredients.length === 0 || !steps) {
+        this.error_message = "Please fill out all required fields.";
+        return;
+      }
+    
+      this.create_recipe();
+      this.newRecipe = {
+        name: "",
+        type: [],
+        description: "",
+        servings: 1,
+        image_url: "",
+        instructions: [{ description: "" }],
+      };
+      this.recipeIngredients = [];
+    },    
     delete_recipe: function (recipe) {
       fetch(`/recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
         .then((res) => res.json())
@@ -214,6 +296,7 @@ app.config = {
 };
 app.vue = Vue.createApp(app.config).mount("#app");
 app.vue.load_everything();
+app.vue.get_current_user();
 
 // to handle our mutliple instructions steps, insert the, as an array then do
 // instruction_steps = "\n::\n".join(data["instruction_steps"])
