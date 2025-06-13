@@ -93,6 +93,14 @@ app.config = {
           }
         });
     },
+    handleAddRecipeClick() {
+      if (!this.isAuthenticated) {
+        alert("Please log in to add a recipe.");
+        return;
+      }
+      this.showRecipeModal = true;
+    },
+
     search_recipes: function () {
       const query = this.recipe_search_query.toLowerCase().trim();
       if (!query) {
