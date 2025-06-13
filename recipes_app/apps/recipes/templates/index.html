@@ -129,9 +129,9 @@
 
 
   <!-- modal form for recipes -->
-  <div class="modal-view" v-if="showForm == true">
+  <div class="modal-view" v-if="showRecipeModal">
     <div class="modal-content">
-      <span class="close-modal" @click="closeForm">&times;</span>
+      <span class="close-modal" @click="showRecipeModal = false">&times;</span>
       <h2 class="title is-4">Add new recipe!</h2>
 
       <form @submit.prevent="submitRecipe">
@@ -202,10 +202,11 @@
               <textarea class="step-area" v-model="step.description" placeholder="Insert step here..." required></textarea>
               <button type="button" class="button is-danger is-small" @click="removeStep(index)" v-if="newRecipe.instructions.length > 1" title="Remove step">✕</button>
             </div>
-            <button type="button" class="button is-small is-link mt-2" @click="addStep">+ Add Step</button>
-          <button type="submit">Publish Recipe</button>
+            <div class="buttons mt-4">
+              <button type="button" class="button is-link is-light" @click="addStep">+ Add Step</button>
+              <button type="submit" class="button is-primary">Publish Recipe</button>
+            </div>
       </form>
-      <button @click="closeRecipe">Close</button>
     </div>  
   </div>
 
@@ -224,7 +225,7 @@
             :key="recipe.id"
             class="box"
           >
-            <h3 class="title is-5">{{ recipe.title }}</h3>
+            <h3 class="title is-5">{{ recipe.name }}</h3>
             <p>{{ recipe.description }}</p>
             <button class="button is-small is-info" @click="editRecipe(recipe)">Edit</button>
             <button class="button is-small is-danger" @click="deleteRecipe(recipe)">Delete</button>
@@ -270,4 +271,3 @@
 <!-- search results -->
 <!-- modal popup for recipes on click -->
 <!-- modal form for new recipe on clicking plus button -->
-
