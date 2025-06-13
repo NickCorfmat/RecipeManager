@@ -38,7 +38,7 @@ html, body {
 }
 
 body {
-  font-family: "Roboto", Helvetica, Arial, sans-serif;
+  font-family: 'Merriweather', serif;
   line-height: 1.8em;
   min-height: 100vh;
   display: grid;
@@ -822,6 +822,36 @@ ul.tags-list li[data-selected=true] {
     border-color: var(--filter-blue);
     box-shadow: 0 0 0 3px rgba(123, 179, 232, 0.2);
 }
+/*************************************************
+  custom navigation
+*************************************************/
+/* Custom navbar background */
+
+.navbar-custom {
+  background: linear-gradient(to right, #e9dff7, #fff0f5); /* pastel gradient */
+  height: 120px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navbar-inner {
+  width: 100%;
+  max-width: 1200px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+}
+
+.navbar-logo img {
+  height: 60px;
+  display: block;
+  margin: 0 auto;
+}
+
 
 /*************************************************
   recipe results
@@ -953,3 +983,114 @@ ul.tags-list li[data-selected=true] {
   transform: translateY(0);
 }
 
+/****************************************************
+ Pastel Style Enhancements – June 2025
+ ****************************************************/
+
+/* Global serif font for elegance */
+body, input, textarea, select, button {
+  font-family: "Georgia", serif;
+  color: #2e2e2e;
+  background-color: #fffaf8;
+}
+
+/* Modal content: soft card style */
+.modal-content {
+  background: #fffaf5;
+  border: 2px solid #f2e8e4;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+}
+
+/* Modal close button */
+.close-modal {
+  color: #888;
+}
+.close-modal:hover {
+  color: #d46a6a;
+}
+
+/* Inputs and textareas */
+input[type='text'], input[type='number'], textarea, select {
+  background-color: #fffdfc;
+  border: 1px solid #d8d8d8;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  font-size: 1.1em;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: #d6c3ea;
+  box-shadow: 0 0 0 3px rgba(214,195,234,0.2);
+  outline: none;
+}
+
+/* Buttons */
+button, .button {
+  border-radius: 12px;
+  font-weight: 600;
+  padding: 0.5rem 1.2rem;
+  font-size: 1em;
+  background-color: #ffe6a7;
+  color: #333;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+button:hover, .button:hover {
+  background-color: #ffd78d;
+  transform: scale(1.03);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Step boxes in directions */
+.box {
+  background-color: #fdf6f0;
+  border: 1px solid #eee;
+  border-radius: 10px;
+}
+
+/* Ingredient card */
+.ingredient-row {
+  background-color: #f0f7f9;
+  padding: 0.8rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+}
+
+/* Tag-style labels */
+.tag {
+  background-color: #e2d6f9;
+  color: #3a3a3a;
+  border-radius: 16px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* Floating button style tweaks */
+.floating-button {
+  background-color: #9fc5e8;
+}
+.floating-button:hover {
+  background-color: #89b3d6;
+}
+
+/* Field section headers */
+h3.title {
+  color: #4b3b58;
+  font-size: 1.4em;
+  margin-top: 1.5rem;
+}
+
+/* Custom pastel palette reference (not rendered) */
+/*
+  Pastel Pink:    #f8c8dc
+  Pastel Yellow:  #ffe6a7
+  Pastel Green:   #c2f0c2
+  Pastel Blue:    #cce5ff
+  Pastel Purple:  #e2d6f9
+  Light Gray:     #f5f5f5
+*/
