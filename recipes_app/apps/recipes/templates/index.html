@@ -224,7 +224,7 @@
             :key="recipe.id"
             class="box"
           >
-            <h3 class="title is-5">{{ recipe.title }}</h3>
+            <h3 class="title is-5">{{ recipe.name }}</h3>
             <p>{{ recipe.description }}</p>
             <button class="button is-small is-info" @click="editRecipe(recipe)">Edit</button>
             <button class="button is-small is-danger" @click="deleteRecipe(recipe)">Delete</button>
@@ -244,7 +244,7 @@
   <div class="floating-button-group">
     <!-- My Recipes Button -->
     <div>
-      <button class="button is-info floating-button" @click="showMyRecipesModal = true">
+      <button class="button is-info floating-button" @click="show_my_recipes">
       <i class="fas fa-list"></i>
       </button>
       <div class="floating-button-label">My Recipes</div>

@@ -62,9 +62,11 @@ app.config = {
       if (userElement && userElement.textContent.trim()) {
         this.currentUserEmail = userElement.textContent.trim();
         this.isAuthenticated = true;
+        this.get_current_user();
       } else {
         this.isAuthenticated = false;
         this.currentUserEmail = null;
+	this.currentUserId = null;
       }
     },
     get_current_user: function () {
@@ -106,8 +108,11 @@ app.config = {
           if (data.status == "ok") {
             this.recipes.unshift(data.recipe);
             this.recipe = clone(app.empty_new_recipe); // Reset recipe submission form
+	    this.showForm = false; // closes the form
+	    this.load_recipes(); // helps to refreshlist
           } else {
             this.error_message = data.errors;
+	    alert('Error: ' + (data.errors || 'Failed to create recipe'));
           }
         });
     },
@@ -127,6 +132,7 @@ app.config = {
           description: recipe.description,
           servings: recipe.servings,
           instruction_steps: recipe.instruction_steps,
+	  image_url: recipe.image_url
         }),
       };
 
