@@ -17,41 +17,47 @@
   <body>
     <header>
       <!-- Navigation bar -->
-      <nav class="black">
-        <!-- Logo -->
-        <a href="[[=URL('index')]]">
-          <!-- <b>py4web <script>document.write(window.location.href.split('/')[3]);</script></b> -->
-          <img class="logo" src="18recipes_logotr.svg">
-        </a>
-        <!-- Do not touch this -->
-        <label for="hamburger">☰</label>
-        <input type="checkbox" id="hamburger">
-        <!-- Left menu ul/li -->
-        [[block page_left_menu]][[end]]
-        <!-- Right menu ul/li -->
-        <ul>
-          [[if globals().get('user'):]]
-          <li>
-            <a class="navbar-link is-primary">
-              [[=globals().get('user',{}).get('email')]]
+      <nav class="navbar-custom">
+        <div class="navbar-inner">
+
+          <!-- Centered logo -->
+          <div class="navbar-logo">
+            <a href="[[=URL('index')]]">
+              <img src="18recipes_logotr.svg" alt="Logo">
             </a>
-            <ul>
-              <li><a href="[[=URL('auth/profile')]]">Edit Profile</a></li>
-              <li><a href="[[=URL('auth/change_password')]]">Change Password</a></li>
-              <li><a href="[[=URL('auth/logout')]]">Logout</a></li>
-            </ul>
-          </li>
-          [[else:]]
-          <li>
-            Login
-            <ul>
-              <li><a href="[[=URL('auth/register')]]">Sign up</a></li>
-              <li><a href="[[=URL('auth/login')]]">Log in</a></li>
-            </ul>
-          </li>
-          [[pass]]
-        </ul>
+          </div>
+
+          <!-- Do not touch hamburger/menu -->
+          <!-- <label for="hamburger">☰</label>
+          <input type="checkbox" id="hamburger">
+           -->
+          <!-- User menu (remains on right) -->
+          <ul>
+            [[if globals().get('user'):]]
+            <li>
+              <a class="navbar-link is-primary">
+                [[=globals().get('user',{}).get('email')]]
+              </a>
+              <ul>
+                <li><a href="[[=URL('auth/profile')]]">Edit Profile</a></li>
+                <li><a href="[[=URL('auth/change_password')]]">Change Password</a></li>
+                <li><a href="[[=URL('auth/logout')]]">Logout</a></li>
+              </ul>
+            </li>
+            [[else:]]
+            <li>
+              Login
+              <ul>
+                <li><a href="[[=URL('auth/register')]]">Sign up</a></li>
+                <li><a href="[[=URL('auth/login')]]">Log in</a></li>
+              </ul>
+            </li>
+            [[pass]]
+          </ul>
+
+        </div>
       </nav>
+
     </header>
     <!-- beginning of HTML inserted by extending template -->
     <center>
@@ -75,5 +81,6 @@
   <script src="js/utils.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
   <script src="[[=URL('static', 'js/index.js')]]"></script>
+  
   [[block page_scripts]]<!-- individual pages can add scripts here -->[[end]]
 </html>
