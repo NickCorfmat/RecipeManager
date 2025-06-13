@@ -170,25 +170,23 @@
         <!-- Ingredients -->
 
         <div class="field">
-          <label class="label">Add Ingredient</label>
+          <label class="label">Add existing ingredient</label>
           <div class="control has-addons">
-            <div class="select">
+            <div class="select ingredient-select">
               <select v-model="selectedIngredientId">
                 <option disabled value="">Choose an ingredient</option>
                 <option v-for="ing in ingredients" :value="ing.id">{{ ing.name }}</option>
               </select>
             </div>
-            <button class="button is-info" @click="addSelectedIngredient" :disabled="!selectedIngredientId">
-              Add
-            </button>
+            <button class="button is-info" @click="addSelectedIngredient" :disabled="!selectedIngredientId">Add</button>
           </div>
         </div>
 
         <!-- add new ingredient -->
         <div class="field mt-3">
-          <label class="label">Or add a new ingredient:</label>
+          <label class="label">Or create a new ingredient:</label>
           <input class="input" v-model="newIngredientName" placeholder="e.g. Coconut Milk" />
-          <button class="button is-light is-small mt-1" @click="addNewIngredient">Add Custom Ingredient</button>
+          <button class="button is-light is-small mt-1" @click="addNewIngredient">Add New Ingredient</button>
         </div>
 
         <!-- show selected ingredients and options -->
@@ -215,7 +213,7 @@
           </div>
         </div>
 
-
+        <div>
           <h3 class="title is-5">Instructions</h3>
 
             <div v-for="(step, index) in newRecipe.instructions" :key="index" class="box">
@@ -223,11 +221,9 @@
               <textarea class="step-area" v-model="step.description" placeholder="Insert step here..." required></textarea>
               <button type="button" class="button is-danger is-small" @click="removeStep(index)" v-if="newRecipe.instructions.length > 1" title="Remove step">✕</button>
             </div>
-            <div class="buttons mt-4">
-              <button type="button" class="button is-link is-light" @click="addStep">+ Add Step</button>
-              <button type="submit" class="button is-primary">Publish Recipe</button>
-
-            </div>
+            <button type="button" class="button is-link is-light" @click="addStep">+ Add Step</button>
+        </div>
+        <button type="submit" class="button is-primary publish-recipe">Publish Recipe</button>
       </form>
     </div>  
   </div>

@@ -926,8 +926,21 @@ ul.tags-list li[data-selected=true] {
   recipe form styles
 *************************************************/
 
+.file {
+  margin: 10px 0 10px 0;
+}
 
+.file-upload {
+  margin-bottom: 10px;
+}
 
+.ingredient-select {
+  margin-right: 6px;
+}
+
+.publish-recipe {
+    margin-top: 20px;
+}
 
 /****************************************** 
   My Recipes modal styles
@@ -937,7 +950,6 @@ ul.tags-list li[data-selected=true] {
   max-height: 90vh;
   overflow-y: auto;
 }
-
 
 /**********************************************************
   Layered floating buttons for new recipe and my recipes
