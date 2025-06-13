@@ -129,9 +129,9 @@
 
 
   <!-- modal form for recipes -->
-  <div class="modal-view" v-if="showForm == true">
+  <div class="modal-view" v-if="showRecipeModal">
     <div class="modal-content">
-      <span class="close-modal" @click="closeForm">&times;</span>
+      <span class="close-modal" @click="showRecipeModal = false">&times;</span>
       <h2 class="title is-4">Add new recipe!</h2>
 
       <form @submit.prevent="submitRecipe">
@@ -141,18 +141,14 @@
 
         <!-- Recipe type (should i make this a dropdown with the option to add new types like ingredients)-->
         <!-- <input type="text" class="input" placeholder="Recipe Type" v-model="newRecipe.type" required/> -->
-        <label class="label">Recipe Types</label>
-        <multiselect
-          v-model="newRecipe.type"
-          :options="recipeTypes"
-          :multiple="true"
-          :taggable="true"
-          tag-placeholder="Add new type"
-          placeholder="Select or add recipe types"
-          label="name"
-          track-by="name"
-          @tag="addRecipeType"
-        />
+        <div class="field">
+          <label class="label">Recipe Type</label>
+          <div class="control">
+            <input type="text" class="input" placeholder="e.g. Dessert, Pasta, etc." v-model="newRecipe.type" />
+          </div>
+        </div>
+
+
 
 
         <!-- Description (should i add a limit to how long the description can be?)-->
@@ -172,27 +168,52 @@
         </div>
 
         <!-- Ingredients -->
-        <h3 class="title is-5">Ingredients</h3>
-        <multiselect
-          v-model="recipeIngredients"
-          :options="ingredientsList"
-          :multiple="true"
-          :taggable="true"
-          tag-placeholder="Add new ingredient"
-          placeholder="Select or add ingredients"
-          label="name"
-          track-by="name"
-          @tag="addIngredient"
-        />
-        <div v-for="ingredient in recipeIngredients" :key="ingredient.id" class="ingredient-row">
-          <span>{{ ingredient.name }}</span>
-          <input class="input" type="number" v-model="ingredient.quantity" placeholder="Qty"/>
-          <select class="input" v-model="ingredient.unit">
-            <option disabled value="">Unit</option>
-            <option v-for="unit in units" :key="unit" :value="unit">{{ unit }}</option>
-          </select>
+
+        <div class="field">
+          <label class="label">Add Ingredient</label>
+          <div class="control has-addons">
+            <div class="select">
+              <select v-model="selectedIngredientId">
+                <option disabled value="">Choose an ingredient</option>
+                <option v-for="ing in ingredients" :value="ing.id">{{ ing.name }}</option>
+              </select>
+            </div>
+            <button class="button is-info" @click="addSelectedIngredient" :disabled="!selectedIngredientId">
+              Add
+            </button>
+          </div>
         </div>
 
+        <!-- add new ingredient -->
+        <div class="field mt-3">
+          <label class="label">Or add a new ingredient:</label>
+          <input class="input" v-model="newIngredientName" placeholder="e.g. Coconut Milk" />
+          <button class="button is-light is-small mt-1" @click="addNewIngredient">Add Custom Ingredient</button>
+        </div>
+
+        <!-- show selected ingredients and options -->
+        <div class="mt-4">
+          <h3 class="title is-5">Selected Ingredients</h3>
+          <div v-for="(ing, index) in recipeIngredients" :key="index" class="box">
+            <strong>{{ ing.name }}</strong>
+            <div class="columns mt-2">
+              <div class="column is-one-third">
+                <input class="input" type="number" min="0" v-model="ing.quantity" placeholder="Quantity" />
+              </div>
+              <div class="column is-one-third">
+                <div class="select is-fullwidth">
+                  <select v-model="ing.unit">
+                    <option disabled value="">Select unit</option>
+                    <option v-for="unit in units" :key="unit">{{ unit }}</option>
+                  </select>
+                </div>
+              </div>
+              <div class="column">
+                <button class="button is-small is-danger" @click="removeIngredient(index)">Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
 
 
           <h3 class="title is-5">Instructions</h3>
@@ -202,10 +223,12 @@
               <textarea class="step-area" v-model="step.description" placeholder="Insert step here..." required></textarea>
               <button type="button" class="button is-danger is-small" @click="removeStep(index)" v-if="newRecipe.instructions.length > 1" title="Remove step">✕</button>
             </div>
-            <button type="button" class="button is-small is-link mt-2" @click="addStep">+ Add Step</button>
-          <button type="submit">Publish Recipe</button>
+            <div class="buttons mt-4">
+              <button type="button" class="button is-link is-light" @click="addStep">+ Add Step</button>
+              <button type="submit" class="button is-primary">Publish Recipe</button>
+
+            </div>
       </form>
-      <button @click="closeRecipe">Close</button>
     </div>  
   </div>
 
@@ -252,7 +275,7 @@
 
     <!-- Add New Recipe Button -->
     <div>
-      <button class="button is-primary floating-button" @click="showRecipeModal = true">
+      <button class="button is-primary floating-button" @click="handleAddRecipeClick">
         <span class="icon"><i class="fas fa-plus"></i></span>
       </button>
       <div class="floating-button-label">Add Recipe</div>
@@ -270,4 +293,3 @@
 <!-- search results -->
 <!-- modal popup for recipes on click -->
 <!-- modal form for new recipe on clicking plus button -->
-

@@ -30,20 +30,18 @@ def index():
 
 # create a recipe
 @action("api/recipes", method="POST")
-@action.uses(auth, db)
+@action.uses(auth.user, db)
 def create_recipe():
     user = auth.get_user()
     if not user:
         return dict(status="error", errors="Not logged in")
-    
+    # Checks each field for any requirement errors
     data = request.json
-    
     # changed field checking so its more flexible
-    required_fields = ["name", "type", "description", "instruction_steps"]
+    required_fields = ["name", "type", "description", "servings", "instruction_steps"]
     missing = [field for field in required_fields if not data.get(field)]
     if missing:
-        return dict(status="error", errors=f"Missing fields: {', '.join(missing)}")
-    
+        return dict(status="error", errors=f"Missing fields: {', '.join(missing)}")    
     # Handle image field (frontend sends image_ur)
     image_url = data.get("image_url", "")
 
@@ -358,7 +356,7 @@ def parse_instructions(raw_instructions):
             if len(line.strip()) > 3:
                 cleaned_lines.append(line.strip())
 
-    instructions = "\r\n".join(cleaned_lines)[:512]
+    instructions = "\r\n".join(cleaned_lines)
     return instructions
 
 
