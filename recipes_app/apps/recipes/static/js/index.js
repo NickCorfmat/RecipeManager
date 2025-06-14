@@ -67,6 +67,8 @@ app.config = {
       showRecipeModal: false,
       currentUserEmail: null,
       isAuthenticated: false,
+      isEditing: false,
+      editingRecipeId: null,
     };
   },
   methods: {
@@ -130,10 +132,28 @@ app.config = {
           }
         });
     },
-    edit_recipe: function (recipe) {
-      this.cancel();
-      this.editing = { current: recipe, old: clone(recipe) };
+   edit_recipe(recipe) {
+      this.isEditing = true;
+      this.editingRecipeId = recipe.id;
+      this.showRecipeModal = true;
+
+      this.newRecipe = {
+        name: recipe.name,
+        type: recipe.type,
+        description: recipe.description,
+        servings: recipe.servings,
+        image_url: recipe.image, // fallback if missing
+        instructions: recipe.instructions.map(s => ({ description: s.description || s })) || [{ description: "" }],
+      };
+
+      this.recipeIngredients = recipe.ingredients.map(ing => ({
+        id: ing.id,
+        name: ing.name,
+        quantity: ing.quantity,
+        unit: ing.unit,
+      }));
     },
+
     update_recipe: function (recipe) {
       const options = {
         method: "PUT",
@@ -260,17 +280,16 @@ app.config = {
       this.recipeIngredients.splice(index, 1);
     },
     submitRecipe: function () {
-      console.log("Submit Recipe button clicked");
-
       const steps = this.newRecipe.instructions
-        .map((step) => step.description.trim())
-        .filter((desc) => desc.length > 0)
-        .join("\r\n");
+        .map(step => step.description.trim())
+        .filter(desc => desc.length > 0)
+        .join('\r\n');
+      console.log("starting submit")
 
-      const ingredients = this.recipeIngredients.map((i) => ({
+      const ingredients = this.recipeIngredients.map(i => ({
         ingredient_id: i.id,
         quantity: parseFloat(i.quantity),
-        unit: i.unit,
+        unit: i.unit
       }));
 
       const payload = {
@@ -280,47 +299,35 @@ app.config = {
         servings: this.newRecipe.servings,
         instruction_steps: steps,
         ingredients: ingredients,
-        image_url: this.newRecipe.image_url || "",
+        image_url: this.newRecipe.image_url || ""
       };
 
-      console.log("Payload:", payload);
-
-      if (
-        !payload.name ||
-        !payload.description ||
-        ingredients.length === 0 ||
-        !steps
-      ) {
+      if (!payload.name || !payload.description || ingredients.length === 0 || !steps) {
         this.error_message = "Please fill out all required fields.";
-        console.warn("Validation failed. Not sending.");
         return;
       }
-      console.log("Sending POST to /api/recipes");
-      fetch("/recipes/api/recipes", {
-        method: "POST",
+
+      const method = this.isEditing ? "PUT" : "POST";
+      const url = this.isEditing
+        ? `/recipes/api/recipes/${this.editingRecipeId}`
+        : "/recipes/api/recipes";
+      console.log(url)
+      console.log(method)
+
+      fetch(url, {
+        method: method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       })
         .then((res) => res.json())
         .then((data) => {
           if (data.status === "ok") {
-            this.load_recipes(); // optional: refresh recipes list
-            this.error_message = "";
-            this.newRecipe = {
-              name: "",
-              type: [],
-              description: "",
-              servings: 1,
-              image: "",
-              instructions: [{ description: "" }],
-            };
-            this.recipeIngredients = [];
-            this.showRecipeModal = false;
+            this.load_recipes();
+            this.resetRecipeForm();
           } else {
-            this.error_message = data.errors || "Error creating recipe.";
+            this.error_message = data.errors || "Error saving recipe.";
           }
         });
-      console.log("Sent POST to /api/recipes");
     },
     delete_recipe: function (recipe) {
       fetch(`/recipes/api/recipes/${recipe.id}`, { method: "DELETE" })
@@ -388,6 +395,20 @@ app.config = {
             this.error_message = data.errors;
           }
         });
+    },
+    resetRecipeForm() {
+      this.newRecipe = {
+        name: "",
+        type: [],
+        description: "",
+        servings: 1,
+        image_url: "",
+        instructions: [{ description: "" }],
+      };
+      this.recipeIngredients = [];
+      this.isEditing = false;
+      this.editingRecipeId = null;
+      this.showRecipeModal = false;
     },
     load_everything: function () {
       // this will be used to run the inital gets on the homepage

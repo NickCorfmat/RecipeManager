@@ -188,9 +188,6 @@
           </div>
         </div>
 
-
-
-
         <!-- Description (should i add a limit to how long the description can be?)-->
         <textarea class="textarea" placeholder="Description" v-model="newRecipe.description" required></textarea>
         
@@ -263,7 +260,9 @@
             </div>
             <button type="button" class="button is-link is-light" @click="addStep">+ Add Step</button>
         </div>
-        <button type="submit" class="button is-primary publish-recipe">Publish Recipe</button>
+        <button type="submit" class="button is-primary publish-recipe">
+          {{ isEditing ? "Save Changes" : "Publish Recipe" }}
+        </button>
       </form>
     </div>  
   </div>
