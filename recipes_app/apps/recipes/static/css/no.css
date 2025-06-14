@@ -865,7 +865,6 @@ ul.tags-list li[data-selected=true] {
 }
 
 .recipe-card {
-  margin: 30px 0 30px 0;
   background: linear-gradient(45deg, #ece2d9, #f0d6c0);
   padding: 0 10px 0 10px;
   border-radius: 10px;
