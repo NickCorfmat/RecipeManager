@@ -151,7 +151,12 @@
             Calories: {{ selectedRecipe.calories }} kcal
           </p>
         </div>
-        <button @click="closeRecipe">Close</button>
+        <button 
+          class="button is-warning"
+          @click="closeRecipe"
+          >
+            Close
+          </button>
         <button
           class="button is-warning"
           v-if="selectedRecipe && selectedRecipe.author_id === currentUserId"
