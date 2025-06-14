@@ -118,6 +118,7 @@ def get_recipe_detail(recipe_id):
 
     recipe_dict = recipe.as_dict()
     recipe_dict["ingredients"] = ingredients
+    recipe_dict["author_id"] = recipe.author
 
     return dict(status="ok", recipe=recipe_dict)
 

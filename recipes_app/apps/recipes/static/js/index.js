@@ -84,15 +84,6 @@ app.config = {
         this.currentUserId = null;
       }
     },
-    get_current_user: function () {
-      fetch("/api/user_info")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.status === "ok") {
-            this.currentUserId = data.id;
-          }
-        });
-    },
     handleAddRecipeClick() {
       if (!this.isAuthenticated) {
         alert("Please log in to add a recipe.");
@@ -403,6 +394,7 @@ app.config = {
       this.load_recipes();
       this.load_recipe_types();
       this.load_ingredients();
+      this.get_current_user();
     },
     load_recipes: function () {
       fetch("/recipes/api/recipes")
@@ -428,6 +420,16 @@ app.config = {
         .then((data) => {
           if (data.status == "ok") {
             this.ingredients = data.ingredients;
+          }
+        });
+    },
+    get_current_user: function () {
+      fetch("/recipes/api/user_info")
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === "ok") {
+            this.currentUserId = data.id;
+            console.log("Current user ID:", data.id); // ✅ for debugging
           }
         });
     },

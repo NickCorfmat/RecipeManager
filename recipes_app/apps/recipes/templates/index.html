@@ -152,6 +152,13 @@
           </p>
         </div>
         <button @click="closeRecipe">Close</button>
+        <button
+          class="button is-warning"
+          v-if="selectedRecipe && selectedRecipe.author_id === currentUserId"
+          @click="edit_recipe(selectedRecipe)"
+        >
+          Edit
+        </button>
       </div>
     </div>
 
